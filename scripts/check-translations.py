@@ -155,14 +155,24 @@ def main() -> int:
     parser.add_argument("--compile", action="store_true",
                         help="Compile catalogs with lrelease into a temporary directory")
     parser.add_argument("--lrelease", help="Path to the lrelease executable")
+    parser.add_argument("--languages", default="",
+                        help="Comma-separated subset of language codes to check (default: all)")
     args = parser.parse_args()
+
+    selected_languages = LANGUAGES
+    if args.languages.strip():
+        selected_languages = [code.strip() for code in args.languages.split(",") if code.strip()]
+        unknown = [code for code in selected_languages if code not in LANGUAGES]
+        if unknown:
+            print(f"error: unknown language code(s): {', '.join(unknown)}", file=sys.stderr)
+            return 2
 
     errors: list[str] = []
     warnings: list[str] = []
     total_messages = 0
     total_translated = 0
 
-    for code in LANGUAGES:
+    for code in selected_languages:
         path = I18N_DIR / f"swprogrammer_{code}.ts"
         if not path.is_file():
             message = f"{code}: missing catalog {path.relative_to(ROOT)}"
@@ -200,7 +210,7 @@ def main() -> int:
             errors.append("lrelease not found; cannot compile catalogs")
         else:
             with tempfile.TemporaryDirectory(prefix="swp-lrelease-") as temp_dir:
-                for code in LANGUAGES:
+                for code in selected_languages:
                     path = I18N_DIR / f"swprogrammer_{code}.ts"
                     if not path.is_file():
                         continue
@@ -221,7 +231,7 @@ def main() -> int:
         print(f"error: {error}", file=sys.stderr)
 
     if total_messages:
-        print(f"Total: {total_translated}/{total_messages} translated across {len(LANGUAGES)} languages")
+        print(f"Total: {total_translated}/{total_messages} translated across {len(selected_languages)} language(s)")
     if errors:
         print(f"FAILED with {len(errors)} error(s)", file=sys.stderr)
         return 1
