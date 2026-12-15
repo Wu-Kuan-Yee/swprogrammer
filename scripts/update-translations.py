@@ -9,11 +9,15 @@ unfinished for translators.
 
 Usage:
     python3 scripts/update-translations.py [--lupdate PATH]
+
+Set the LUPDATE environment variable or pass --lupdate when Qt's lupdate is not
+on PATH.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import re
 import shutil
@@ -65,6 +69,8 @@ def find_lupdate(explicit: str | None) -> str:
     candidates = []
     if explicit:
         candidates.append(explicit)
+    if os.environ.get("LUPDATE"):
+        candidates.append(os.environ["LUPDATE"])
     env_path = pathlib.Path(shutil.which("lupdate") or "")
     if str(env_path):
         candidates.append(str(env_path))

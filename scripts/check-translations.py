@@ -8,11 +8,15 @@ Optionally compiles catalogs with lrelease to catch format errors.
 
 Usage:
     python3 scripts/check-translations.py [--allow-missing] [--compile]
+
+Set the LRELEASE environment variable or pass --lrelease when Qt's lrelease is
+not on PATH.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import re
 import shutil
@@ -139,6 +143,9 @@ def check_catalog(path: pathlib.Path) -> dict:
 def find_lrelease(explicit: str | None) -> str:
     if explicit:
         return explicit if pathlib.Path(explicit).is_file() else ""
+    from_env = os.environ.get("LRELEASE", "")
+    if from_env and pathlib.Path(from_env).is_file():
+        return from_env
     candidate = shutil.which("lrelease")
     if candidate:
         return candidate

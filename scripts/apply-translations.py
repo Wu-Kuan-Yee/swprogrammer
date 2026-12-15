@@ -10,8 +10,9 @@ Examples:
     # Export all unfinished messages of a catalog (ids are 0..N-1):
     python3 scripts/apply-translations.py export --lang de --out /tmp/de.json
 
-    # Write /tmp/de.out.json as {"0": "...", "1": "..."} (or a list in order),
-    # then apply it:
+    # Write /tmp/de.out.json as {"0": "...", "1": "..."} (object mapping the
+    # exported ids to translations; an array of {id, translation} objects is
+    # also accepted), then apply it:
     python3 scripts/apply-translations.py apply --lang de --input /tmp/de.out.json
 
     # Check what remains:
@@ -180,9 +181,7 @@ def load_translations(input_path: pathlib.Path) -> dict[int, str]:
             raise ValueError("JSON object must map ids to strings")
     elif isinstance(data, list):
         for index, value in enumerate(data):
-            if isinstance(value, str):
-                translations[index] = value
-            elif isinstance(value, dict):
+            if isinstance(value, dict):
                 if "id" in value and "translation" in value:
                     translations[int(value["id"])] = str(value["translation"])
                 elif "translation" in value:
@@ -190,7 +189,10 @@ def load_translations(input_path: pathlib.Path) -> dict[int, str]:
                 else:
                     raise ValueError(f"entry {index} has no 'translation'")
             else:
-                raise ValueError(f"unsupported entry {index}")
+                raise ValueError(
+                    "array entries must be objects with 'id' and 'translation'; "
+                    "use an object mapping exported ids to strings for compact input"
+                )
     else:
         raise ValueError("translation JSON must be an object or array")
     return translations
@@ -217,6 +219,11 @@ def cmd_apply(args: argparse.Namespace) -> int:
     applied = 0
     skipped = 0
     errors: list[str] = []
+    known_ids = set(range(len(entries)))
+    unknown_ids = sorted(set(translations) - known_ids)
+    if unknown_ids:
+        print(f"error: translation ids not present in the catalog: {unknown_ids[:10]}", file=sys.stderr)
+        return 2
     for index, (context_name, _message, source_el, translation_el) in enumerate(entries):
         if index not in translations:
             continue
