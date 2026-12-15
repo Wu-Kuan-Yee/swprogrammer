@@ -93,8 +93,8 @@ before distribution.
 - Verified local build (Qt 6.12.1 `android_arm64_v8a`, release, unsigned): the
   kit has **no Qt SerialPort**; the Android package therefore ships the
   simulator and firmware inspection only. `scripts/build-android.sh --release`
-  was exercised end-to-end against that kit; the resulting APK is 69.4 MB
-  (66.2 MiB) with the 31 embedded translation catalogs (68.7 MB before
+  was exercised end-to-end against that kit; the resulting APK is 69.8 MB
+  (66.6 MiB) with the 31 embedded translation catalogs (68.7 MB before
   translations; Qt Quick libraries dominate) and `aapt2 dump badging` reports package
   `io.swprogrammer.app`, versionCode 100, minSdk 28, targetSdk 37,
   compileSdk 36, arm64-v8a.

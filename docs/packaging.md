@@ -384,7 +384,7 @@ app-private storage.
 `android_arm64_v8a` (release, unsigned), NDK 30.0.15729638, JDK 21, Gradle
 9.5.1, compileSdk `android-36` (Qt 6.12 targetSdk 37). `scripts/build-android.sh
 --release` was run end-to-end against that kit: it configured, built target
-`apk`, inspected the result with `aapt2`, and copied a 69.4 MB (66.2 MiB) APK to
+`apk`, inspected the result with `aapt2`, and copied a 69.8 MB (66.6 MiB) APK to
 `dist/android/` (68.7 MB before translation catalogs were embedded). The Android
 configure printed `Embedding 31 translation catalog(s) into 'swprogrammer' using
 <host Qt>/bin/lrelease`, resolving `lrelease` from the host Qt passed as
@@ -671,7 +671,7 @@ Gradle 9.5.1.
 | CPack DragNDrop / DMG | **Not verified** | `hdiutil create` was denied in the sandboxed verification session (no disk-image creation allowed). The DMG path is implemented in `package-macos.sh` and targeted by CI; verify on a normal macOS session |
 | macdeployqt deployment + codesign + ZIP | **Verified (macOS)** | `scripts/package-macos.sh --no-dmg` deployed Qt frameworks/QML, staged docs, signed and verified the bundle (`codesign --verify --deep --strict`), found no build-host paths in the main executable, produced a 50 MB ZIP + SHA256SUMS. The staged bundle launched and stayed running for 6 s with the Cocoa platform plugin. `macdeployqt` logged 66 rpath errors for unused optional addons from the Homebrew Qt (see caveat below) |
 | Desktop build script + test suite (macOS, Qt 6.12.1) | **Verified** | `scripts/build-desktop.sh --build-type Release --tests` passed; 13/13 tests passed; bundle built |
-| Android release APK (Qt 6.12.1, arm64-v8a, unsigned) | **Verified** | Both the direct CMake command and `scripts/build-android.sh --release` succeeded; 69.4 MB (66.2 MiB) release APK with 31 embedded translation catalogs (68.7 MB before translations), package `io.swprogrammer.app`, no platform permissions, arm64-v8a, minSdk 28 / targetSdk 37 / compileSdk 36; see [Android](#android) |
+| Android release APK (Qt 6.12.1, arm64-v8a, unsigned) | **Verified** | Both the direct CMake command and `scripts/build-android.sh --release` succeeded; 69.8 MB (66.6 MiB) release APK with 31 embedded translation catalogs (68.7 MB before translations), package `io.swprogrammer.app`, no platform permissions, arm64-v8a, minSdk 28 / targetSdk 37 / compileSdk 36. An installable test copy was signed with a throwaway local key (APK Signature Scheme v3 verified; SHA-256 `f5bdc81256265e93538692cde850b44c4b7e069a825cc2632cb12b9b8e0dfeb7`); unsigned release SHA-256 `800ceab39444748dd1880206aa9c64681e35cad590604e09e14ccecf4150ad0f`. See [Android](#android) |
 | Android debug APK / signed APK / AAB / multi-ABI | **Not verified** | Script and Qt properties support them; signing requires a keystore |
 | iOS/iPadOS build, archive, IPA | **Not verified** | No Qt for iOS kit installed; plists/storyboard validated with `plutil`/`ibtool`; CI targets unsigned archive |
 | HarmonyOS HAP | **Not verified** | No OpenHarmony SDK, hvigor or Qt HarmonyOS kit; flow derived from Qt 6.12 source/docs |

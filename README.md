@@ -82,7 +82,7 @@ unavailable.
 | Linux (x86_64, arm64, riscv64, loongarch64, ppc64le, s390x, …) | Supported desktop target | X11/Wayland; serial via Qt SerialPort; deb/rpm/TGZ recipes; CI workflow builds/tests x86_64 and arm64 |
 | FreeBSD / OpenBSD / NetBSD | Source-buildable, community-tested | Same portable core; Qt packages provide serial support; best-effort FreeBSD CI job included |
 | Solaris / illumos | Source-buildable with a Qt 6 toolchain | No platform-specific code paths; community support; see platform notes |
-| Android (arm64-v8a; other ABIs configurable) | APK verified locally (release, unsigned) + CI | Qt 6.12.1 arm64-v8a APK built and inspected (69.4 MB, 31 translations embedded); adaptive mobile UI, simulator + firmware inspection; USB-OTG serial is not implemented |
+| Android (arm64-v8a; other ABIs configurable) | APK verified locally (release, unsigned) + CI | Qt 6.12.1 arm64-v8a APK built and inspected (69.8 MB, 31 translations embedded); adaptive mobile UI, simulator + firmware inspection; USB-OTG serial is not implemented |
 | iOS / iPadOS | IPA packaging configured + CI workflow | Info.plist, launch screen, asset catalog, and archive/export script prepared; CI targets an unsigned archive; not built locally. Hardware transports are constrained by iOS |
 | HarmonyOS NEXT (arm64-v8a) | HAP packaging configured + self-hosted CI | Qt 6.12+ HarmonyOS toolchain properties and build script; simulator/firmware inspection; not built locally (no OpenHarmony SDK) |
 | WebAssembly (Web) | Web packaging configured + CI workflow | Custom shell, PWA manifest, dev server, and wasm build script; not built locally (no wasm kit/Emscripten); simulator + firmware inspection; browser hardware APIs are not wired |
