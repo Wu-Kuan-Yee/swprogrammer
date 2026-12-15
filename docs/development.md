@@ -171,8 +171,8 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
 ```
 
 Scenarios: `flash-idle`, `flash-running`, `flash-success`, `history`,
-`devices`, `settings`, `language`, `shortcuts`. Overrides: `--page`,
-`--dialog language|shortcuts|none`, `--flash none|running|success|history`,
+`history-detail`, `devices`, `settings`, `language`, `shortcuts`. Overrides: `--page`,
+`--dialog language|shortcuts|history|none`, `--flash none|running|success|history`,
 `--size WxH`, `--theme auto|light|dark`, `--accent blue|teal|indigo|amber`,
 `--density comfortable|compact`, `--text-size normal|large`, `--language CODE`,
 `--firmware PATH`, `--wait-ms N`. The tool uses temporary settings and history,

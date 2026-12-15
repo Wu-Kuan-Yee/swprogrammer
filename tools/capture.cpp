@@ -21,6 +21,7 @@
 #include "app/settings.h"
 #include "app/thememanager.h"
 
+#include <QAbstractItemModel>
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QCoreApplication>
@@ -107,7 +108,7 @@ int main(int argc, char* argv[])
                       QStringLiteral("path")});
     parser.addOption({QStringLiteral("scenario"),
                       QStringLiteral("Preset: flash-idle, flash-running, flash-success, history, "
-                                     "devices, settings, language, shortcuts."),
+                                     "history-detail, devices, settings, language, shortcuts."),
                       QStringLiteral("name"), QStringLiteral("flash-idle")});
     parser.addOption({QStringLiteral("size"), QStringLiteral("Window size WxH."),
                       QStringLiteral("WxH"), QStringLiteral("1440x900")});
@@ -125,7 +126,7 @@ int main(int argc, char* argv[])
                       QStringLiteral("path"), defaultFirmwarePath()});
     parser.addOption({QStringLiteral("page"), QStringLiteral("Override page: flash, devices, history, settings."),
                       QStringLiteral("page")});
-    parser.addOption({QStringLiteral("dialog"), QStringLiteral("Override dialog: language, shortcuts, none."),
+    parser.addOption({QStringLiteral("dialog"), QStringLiteral("Override dialog: language, shortcuts, history, none."),
                       QStringLiteral("name")});
     parser.addOption({QStringLiteral("flash"),
                       QStringLiteral("Override flash mode: none, running, success, history."),
@@ -154,6 +155,13 @@ int main(int argc, char* argv[])
                 page = QStringLiteral("flash");
             if (flashMode.isEmpty())
                 flashMode = QStringLiteral("success");
+        } else if (scenario == QStringLiteral("history-detail")) {
+            if (page.isEmpty())
+                page = QStringLiteral("history");
+            if (flashMode.isEmpty())
+                flashMode = QStringLiteral("history");
+            if (dialog.isEmpty())
+                dialog = QStringLiteral("history");
         } else if (scenario == QStringLiteral("history")) {
             if (page.isEmpty())
                 page = QStringLiteral("history");
@@ -376,6 +384,32 @@ int main(int argc, char* argv[])
         if (!invokeQml(rootObject, "openShortcutsDialog"))
             qWarning("Could not open the shortcuts dialog");
         waitMs(450);
+    } else if (dialog == QStringLiteral("history")) {
+        auto* model = qobject_cast<QAbstractItemModel*>(controller.historyModel());
+        if (model && model->rowCount() > 0) {
+            int row = 0;
+            const QHash<int, QByteArray> roles = model->roleNames();
+            const int statusRole = roles.key(QByteArrayLiteral("status"), -1);
+            for (int candidate = 0; candidate < model->rowCount(); ++candidate) {
+                if (statusRole >= 0
+                    && model->data(model->index(candidate, 0), statusRole).toString()
+                           == QStringLiteral("success")) {
+                    row = candidate;
+                    break;
+                }
+            }
+            QVariantMap entry;
+            for (auto it = roles.cbegin(); it != roles.cend(); ++it) {
+                const QVariant value = model->data(model->index(row, 0), it.key());
+                if (value.isValid())
+                    entry.insert(QString::fromUtf8(it.value()), value);
+            }
+            if (!invokeQml(rootObject, "openHistoryDetail", entry))
+                qWarning("Could not open the history detail dialog");
+        } else {
+            qWarning("History is empty; cannot open a history detail dialog");
+        }
+        waitMs(500);
     }
 
     waitMs(parser.value(QStringLiteral("wait-ms")).toInt());

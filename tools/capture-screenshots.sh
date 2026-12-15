@@ -103,7 +103,7 @@ echo "Capturing compact screenshots..."
 capture_compact "$OUT/flash-mobile.png" --scenario flash-idle --theme light \
     --language en --size 390x844 --firmware "$FW/demo_blinky.hex"
 
-capture_compact "$OUT/flash-mobile-success.png" --scenario flash-success --theme dark \
+capture_compact "$OUT/flash-mobile-dark.png" --scenario flash-success --theme dark \
     --language en --size 390x844 --firmware "$FW/demo_blinky.bin"
 
 capture_compact "$OUT/flash-mobile-de.png" --scenario flash-idle --theme light \
