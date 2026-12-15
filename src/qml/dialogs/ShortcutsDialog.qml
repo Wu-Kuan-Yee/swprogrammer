@@ -52,6 +52,9 @@ AppDialog {
     ]
 
     preferredWidth: 520
+    // Keeps the scrolling shortcut list bounded so the footer Close button
+    // stays visible on short compact windows (for example 360x640).
+    preferredHeight: 560
     //: Keyboard shortcut reference dialog title
     title: qsTr("Keyboard shortcuts")
     subtitle: qsTr("Shortcuts are inactive while a dialog is open.")

@@ -40,6 +40,9 @@ AppDialog {
     readonly property bool serialSession: backend === "stm32" || backend === "stk500"
 
     preferredWidth: 560
+    // Constrains the detail body so the dialog scrolls instead of pushing the
+    // footer Close button off short compact windows.
+    preferredHeight: 640
     //: Title of the dialog showing one saved flash session
     title: qsTr("Session details")
     subtitle: String(field("whenText", ""))

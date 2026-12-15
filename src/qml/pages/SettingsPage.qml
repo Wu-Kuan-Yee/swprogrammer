@@ -80,6 +80,7 @@ Item {
                         stacked: page.compact
 
                         SegmentedControl {
+                            fillWidth: page.compact
                             options: [
                                 { value: "auto", label: fmt.themeModeLabels["auto"], icon: "monitor" },
                                 { value: "light", label: fmt.themeModeLabels["light"], icon: "sun" },
@@ -123,6 +124,7 @@ Item {
                         stacked: page.compact
 
                         SegmentedControl {
+                            fillWidth: page.compact
                             options: [
                                 { value: "comfortable", label: fmt.densityLabels["comfortable"] },
                                 { value: "compact", label: fmt.densityLabels["compact"] }
@@ -147,6 +149,7 @@ Item {
                         stacked: page.compact
 
                         SegmentedControl {
+                            fillWidth: page.compact
                             options: [
                                 { value: "normal", label: fmt.textSizeLabels["normal"] },
                                 { value: "large", label: fmt.textSizeLabels["large"] }

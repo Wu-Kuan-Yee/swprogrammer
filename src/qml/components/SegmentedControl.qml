@@ -11,6 +11,7 @@ Item {
     property var options: []
     property var selectedValue
     property string accessibleName: ""
+    property bool fillWidth: false
 
     signal valueSelected(var value)
 
@@ -31,6 +32,7 @@ Item {
 
     implicitWidth: segmentRow.implicitWidth + 6
     implicitHeight: Math.max(theme.controlHeight, theme.touchTarget)
+    width: root.fillWidth && parent ? parent.width : implicitWidth
 
     Rectangle {
         anchors.fill: parent
@@ -57,7 +59,11 @@ Item {
                 readonly property bool selected: root.selectedValue === modelData.value
                 readonly property alias hovered: segHover.hovered
                 readonly property bool hasIcon: modelData.icon !== undefined && String(modelData.icon).length > 0
-                readonly property real iconSlot: hasIcon ? 21 : 0
+                // When a stacked setting row stretches the control to a narrow
+                // width, drop the decorative icons and tighten padding so long
+                // labels (for example German "Automatisch" at 320 px) fit.
+                readonly property bool showIcon: hasIcon && (!root.fillWidth || width >= 104)
+                readonly property real iconSlot: showIcon ? 21 : 0
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -118,8 +124,8 @@ Item {
                     spacing: 6
 
                     AppIcon {
-                        visible: segment.hasIcon
-                        name: segment.hasIcon ? String(segment.modelData.icon) : ""
+                        visible: segment.showIcon
+                        name: segment.showIcon ? String(segment.modelData.icon) : ""
                         size: 15
                         color: segment.selected ? theme.textPrimary : theme.textSecondary
                         anchors.verticalCenter: parent.verticalCenter
@@ -129,10 +135,11 @@ Item {
                         id: segmentLabel
                         text: segment.modelData.label
                         color: segment.selected ? theme.textPrimary : theme.textSecondary
-                        font.pixelSize: theme.fontSmall
+                        font.pixelSize: segment.width < 104 ? theme.fontCaption : theme.fontSmall
                         font.weight: segment.selected ? Font.DemiBold : Font.Medium
                         elide: Text.ElideRight
-                        width: Math.min(segmentMetrics.advanceWidth, Math.max(0, segment.width - 24 - segment.iconSlot))
+                        width: Math.min(segmentMetrics.advanceWidth,
+                                        Math.max(0, segment.width - (segment.showIcon ? 24 : 8) - segment.iconSlot))
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }

@@ -95,11 +95,12 @@ Item {
             font.pixelSize: theme.fontCaption
             font.weight: root.selected ? Font.DemiBold : Font.Medium
             width: root.width - 4
+            height: Math.ceil(font.pixelSize * 1.3)
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             maximumLineCount: 1
             fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 10
+            minimumPixelSize: 9
         }
     }
 

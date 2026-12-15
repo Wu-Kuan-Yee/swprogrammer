@@ -616,6 +616,9 @@ ColumnLayout {
             spacing: theme.spaceXs
 
             AppButton {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                horizontalPadding: theme.spaceSm
                 variant: "ghost"
                 icon: root.logExpanded ? "chevron-up" : "chevron-down"
                 //: Toggle the session log console
@@ -624,9 +627,10 @@ ColumnLayout {
                 onClicked: root.logExpanded = !root.logExpanded
             }
 
-            Item { Layout.fillWidth: true }
-
             AppButton {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                horizontalPadding: theme.spaceSm
                 variant: "ghost"
                 icon: "copy"
                 //: Copy the session log to the clipboard
