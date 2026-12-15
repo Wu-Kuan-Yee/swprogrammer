@@ -678,6 +678,11 @@ Gradle 9.5.1.
 | WebAssembly build | **Not verified** | No Qt wasm kit/Emscripten; shell/manifest/serve.py reviewed and `serve.py` smoke-tested with a placeholder bundle |
 | Linux/Windows/FreeBSD builds and packages | **Not verified** | No matching host/Qt kit here; CMake branches, scripts and workflows are configured and CI-targeted |
 | CI workflows | **Not executed** | YAML validated locally; no workflow runs claimed |
+
+The final local verification run collected its artifacts in `dist/final/`
+(ignored by Git): the unsigned and locally test-signed Android APKs,
+`SWProgrammer-0.1.0-macOS-arm64.zip` (about 50 MB), and `SHA256SUMS`. The
+packaging scripts themselves default to `dist/android/` and `dist/macos/`.
 | Translation/icon/example generators | **Verified by their owners** | `scripts/check-translations.py`, `generate-icons.py --check`, `generate-examples.py --check` run in CI |
 | Platform branch static checks | **Verified (configure only)** | Each `SWPPlatform.cmake` branch (Android, HarmonyOS, iOS, WebAssembly, Windows, Linux) configured with a fake target and emitted the expected target properties; `SWPInstall.cmake`'s Linux branch generated desktop/AppStream/icon install rules and `TGZ;DEB` CPack settings |
 | Translation embedding for cross builds | **Verified** | `cmake/SWPTranslations.cmake` resolves host `lrelease` from Qt6::LinguistTools, `QT_HOST_PATH/bin`, or `PATH`. The Android release rebuild printed `Embedding 31 translation catalog(s) into 'swprogrammer' using <host Qt>/bin/lrelease` even though the Android kit lacks LinguistTools; the project lead also confirmed the desktop German capture loads embedded catalogs. `build-android.sh`, `build-ios.sh`, `build-web.sh` and `build-harmony.sh` accept `--host-qt` / `QT_HOST_PATH` so cross kits without LinguistTools still embed translations |

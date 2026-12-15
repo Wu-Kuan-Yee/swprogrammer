@@ -78,7 +78,7 @@ unavailable.
 | Platform family | Status | Notes |
 | --- | --- | --- |
 | Windows 10/11 (x86_64, arm64) | Supported desktop target | Serial, UF2, OpenOCD, simulator; Windows packaging and CI workflow configured |
-| macOS 12+ (Intel, Apple silicon) | Supported desktop target, verified locally | Build, tests, install, `macdeployqt` deployment, ad-hoc signing, and ZIP packaging verified; DMG script and CI target prepared |
+| macOS 12+ with Qt 6.8, 14.4+ with Qt 6.12 (Intel, Apple silicon) | Supported desktop target, verified locally | Build, tests, install, `macdeployqt` deployment, ad-hoc signing, and ZIP packaging verified; DMG script and CI target prepared |
 | Linux (x86_64, arm64, riscv64, loongarch64, ppc64le, s390x, …) | Supported desktop target | X11/Wayland; serial via Qt SerialPort; deb/rpm/TGZ recipes; CI workflow builds/tests x86_64 and arm64 |
 | FreeBSD / OpenBSD / NetBSD | Source-buildable, community-tested | Same portable core; Qt packages provide serial support; best-effort FreeBSD CI job included |
 | Solaris / illumos | Source-buildable with a Qt 6 toolchain | No platform-specific code paths; community support; see platform notes |

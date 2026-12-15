@@ -20,8 +20,11 @@ indent_size = 4
 [CMakeLists.txt]
 indent_size = 4
 
-[*.{json,json5,yml,yaml,xml,ts,plist,storyboard,pro}]
+[*.{json,json5,yml,yaml,xml,plist,storyboard,pro}]
 indent_size = 2
+
+[*.ts]
+indent_size = 4
 
 [*.md]
 trim_trailing_whitespace = false

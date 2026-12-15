@@ -74,7 +74,7 @@
   </supports>
 
   <requires>
-    <display_length compare="ge">360</display_length>
+    <display_length compare="ge">320</display_length>
   </requires>
 
   <releases>

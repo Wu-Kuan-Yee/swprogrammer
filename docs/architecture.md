@@ -15,7 +15,7 @@ backend can be exercised without physical hardware.
 ├──────────────────────────────────────────────────────────────────────┤
 │ Application layer (src/app)                                          │
 │   AppController, Settings, ThemeManager, LanguageManager,            │
-│   HistoryStore, HistoryModel, LogModel, main.cpp                     │
+│   HistoryStore, LogModel, main.cpp                     │
 │   Owns UI state, persistence, async loading, and session history.    │
 ├──────────────────────────────────────────────────────────────────────┤
 │ Core library (src/core)                                              │
@@ -59,8 +59,8 @@ without Qt Serial Port support.
 ### Flashing
 
 1. `AppController::startFlash()` validates the target/image combination, builds
-   a `FlashRequest`, records a pending history entry, and hands the request to
-   `FlashEngine`.
+   a `FlashRequest`, and hands the request to `FlashEngine`; a history entry is
+   recorded in memory and persisted when the session finishes.
 2. `FlashEngine` creates the selected backend and runs it on a dedicated
    `QThread`. Backends report `FlashProgress` and `LogEntry` callbacks; the
    engine forwards them to the GUI thread as queued signals.
@@ -113,8 +113,8 @@ and is used for UI development, documentation screenshots, and end-to-end tests.
   installs Qt's own base translations when present, updates `QLocale`, and
   triggers `QQmlEngine::retranslate()`. Models recompute localized fields on
   `languageChanged`.
-- **HistoryStore** persists completed, failed, and cancelled sessions as JSON
-  in `QStandardPaths::AppDataLocation`. It owns the history list model and is
+- **HistoryStore** is the history list model and persists completed, failed,
+  and cancelled sessions as JSON in `QStandardPaths::AppDataLocation`. It is
   independent of the UI.
 - **AppController** is the single QML facade. Its complete public contract is
   documented in [qml-api.md](qml-api.md).
