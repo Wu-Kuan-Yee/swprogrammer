@@ -24,6 +24,7 @@
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QCoreApplication>
+#include <QCursor>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -38,6 +39,7 @@
 #include <QQmlProperty>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QScreen>
 #include <QTemporaryDir>
 #include <QTimer>
 
@@ -267,6 +269,33 @@ int main(int argc, char* argv[])
     }
     window->resize(width, height);
     window->show();
+
+    // A native window can appear underneath the pointer, which may open a
+    // hover tooltip (for example the firmware path tooltip) in screenshots.
+    // Move the pointer to the screen corner farthest from the window before
+    // settling. Offscreen captures have no pointer and skip this.
+    if (QGuiApplication::platformName() != QStringLiteral("offscreen")) {
+        if (QScreen* screen = window->screen()) {
+            const QRect available = screen->geometry();
+            const QPoint center = window->geometry().center();
+            QPoint best = available.topLeft();
+            qint64 bestDistance = -1;
+            const QList<QPoint> corners = {
+                available.topLeft(), available.topRight(),
+                available.bottomLeft(), available.bottomRight(),
+            };
+            for (const QPoint& corner : corners) {
+                const QPoint delta = corner - center;
+                const qint64 distance = qint64(delta.x()) * delta.x() + qint64(delta.y()) * delta.y();
+                if (distance > bestDistance) {
+                    bestDistance = distance;
+                    best = corner;
+                }
+            }
+            QCursor::setPos(best);
+            waitMs(80);
+        }
+    }
     waitMs(350);
 
     // Give the initial device scan a brief moment to settle.

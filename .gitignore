@@ -175,6 +175,16 @@ oh_modules/
 *.rpm
 *.snap
 *.flatpak
+SWProgrammer-*.tar.gz
+SWProgrammer-*.zip
+SWProgrammer-*.dmg
+SWProgrammer-*.msi
+SWProgrammer-*.deb
+SWProgrammer-*.rpm
+SWProgrammer-*.apk
+SWProgrammer-*.aab
+SWProgrammer-*.ipa
+SWProgrammer-*.hap
 
 # Secrets and local certificates
 *.p12
@@ -213,4 +223,3 @@ $RECYCLE.BIN/
 .directory
 .Trash-*
 .nfs*
-

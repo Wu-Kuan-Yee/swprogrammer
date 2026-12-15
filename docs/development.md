@@ -181,6 +181,23 @@ so it never touches the user's profile.
 It relies on the root `Main.qml` exposing `currentPage`, `navigate(page)`,
 `openLanguageDialog()`, and `openShortcutsDialog()`. The harness always selects
 the virtual target, so captures contain no host-specific device names or paths.
+On native platforms the harness parks the pointer in a screen corner before
+capturing so hover tooltips (for example, firmware path tooltips) do not open
+in screenshots.
+
+Regenerate the documentation screenshot set with:
+
+```sh
+tools/capture-screenshots.sh build/release/src/swprogrammer-capture docs/screenshots
+```
+
+Desktop screenshots are rendered offscreen at exactly 1440x900. Compact
+screenshots prefer the native renderer (when a display is available) and are
+downscaled from Retina 2x captures; the offscreen software renderer can show
+`QtQuick.Shapes` clipping edge cases near the compact bottom bar, which is a
+backend limitation rather than a QML layout bug. Set
+`SWP_CAPTURE_OFFSCREEN=1` to force offscreen rendering in headless
+environments.
 
 Review at least:
 
@@ -235,4 +252,3 @@ Review at least:
   introduced.
 - Keep generated binary assets small and justified. Do not use Git LFS for
   source or icons; firmware examples are synthetic and small.
-
