@@ -57,6 +57,7 @@ AppDialog {
 
     AppScrollView {
         id: detailScroll
+        objectName: "historyDetailScroll"
         Layout.fillWidth: true
         Layout.fillHeight: true
 

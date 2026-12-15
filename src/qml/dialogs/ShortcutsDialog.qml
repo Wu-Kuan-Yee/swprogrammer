@@ -62,6 +62,7 @@ AppDialog {
 
     AppScrollView {
         id: shortcutsScroll
+        objectName: "shortcutsScroll"
         Layout.fillWidth: true
         Layout.fillHeight: true
 

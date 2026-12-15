@@ -51,12 +51,14 @@ Item {
 
     AppScrollView {
         id: scroll
+        objectName: "devicesScroll"
         anchors.fill: parent
 
         Item {
             x: Math.round((scroll.availableWidth - width) / 2)
             width: page.contentWidth
-            height: page.topPadding + column.implicitHeight + 32
+            // ScrollView derives contentHeight from this implicitHeight.
+            implicitHeight: page.topPadding + column.implicitHeight + 32
 
             ColumnLayout {
                 id: column

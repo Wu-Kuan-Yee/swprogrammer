@@ -81,6 +81,7 @@ Item {
 
             ListView {
                 id: historyList
+                objectName: "historyList"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: app.historyCount > 0

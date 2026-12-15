@@ -73,12 +73,16 @@ Item {
 
     AppScrollView {
         id: scroll
+        objectName: "flashScroll"
         anchors.fill: parent
 
         Item {
             x: Math.round((scroll.availableWidth - width) / 2)
             width: page.contentWidth
-            height: page.topPadding + pageColumn.implicitHeight + 32
+            // ScrollView derives its scrollable contentHeight from this
+            // item's implicitHeight; a plain height binding would leave
+            // contentHeight at -1 and prevent wheel/touch scrolling.
+            implicitHeight: page.topPadding + pageColumn.implicitHeight + 32
 
             ColumnLayout {
                 id: pageColumn
