@@ -209,7 +209,7 @@
     </message>
     <message>
         <source>The OpenOCD transport must be either SWD or JTAG.</source>
-        <translation>Giao thức truyền OpenOCD phải là SWD hoặc JTAG.</translation>
+        <translation>Phương thức truyền OpenOCD phải là SWD hoặc JTAG.</translation>
     </message>
     <message>
         <source>The firmware path contains characters that OpenOCD cannot accept.</source>
@@ -1083,7 +1083,7 @@
     </message>
     <message>
         <source>Connect a supported debug probe and set the adapter, target, and transport on the Flash page. OpenOCD targets appear only when the executable is found.</source>
-        <translation>Kết nối đầu dò gỡ lỗi được hỗ trợ và đặt bộ chuyển đổi, thiết bị đích cùng giao thức truyền trên trang Nạp. Thiết bị đích OpenOCD chỉ xuất hiện khi tìm thấy tệp thực thi.</translation>
+        <translation>Kết nối đầu dò gỡ lỗi được hỗ trợ và đặt bộ chuyển đổi, thiết bị đích cùng phương thức truyền trên trang Nạp. Thiết bị đích OpenOCD chỉ xuất hiện khi tìm thấy tệp thực thi.</translation>
     </message>
 </context>
 <context>
@@ -1634,11 +1634,11 @@
     <message>
         <source>Transport</source>
         <extracomment>OpenOCD debug transport (SWD or JTAG)</extracomment>
-        <translation>Giao thức truyền</translation>
+        <translation>Phương thức truyền</translation>
     </message>
     <message>
         <source>Debug transport selected for the probe.</source>
-        <translation>Giao thức truyền gỡ lỗi được chọn cho đầu dò.</translation>
+        <translation>Phương thức truyền gỡ lỗi được chọn cho đầu dò.</translation>
     </message>
     <message>
         <source>OpenOCD: %1</source>

@@ -1083,7 +1083,7 @@
     </message>
     <message>
         <source>Connect a supported debug probe and set the adapter, target, and transport on the Flash page. OpenOCD targets appear only when the executable is found.</source>
-        <translation>Sambungkan probe debug yang didukung dan atur adaptor, target, serta transport di halaman Flash. Target OpenOCD hanya muncul jika eksekutabelnya ditemukan.</translation>
+        <translation>Sambungkan probe debug yang didukung dan atur adaptor, target, serta transport di halaman Flash. Target OpenOCD hanya muncul jika eksekutable-nya ditemukan.</translation>
     </message>
 </context>
 <context>

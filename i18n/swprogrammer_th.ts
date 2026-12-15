@@ -1491,7 +1491,7 @@
     </message>
     <message>
         <source>This image is not supported by the selected target.</source>
-        <translation>อิมเมจนี้ไม่รองรับโดยอุปกรณ์เป้าหมายที่เลือก</translation>
+        <translation>อุปกรณ์เป้าหมายที่เลือกไม่รองรับอิมเมจนี้</translation>
     </message>
     <message>
         <source>Address range</source>
@@ -2296,7 +2296,7 @@
     </message>
     <message>
         <source>Try a language name or code, such as German or de.</source>
-        <translation>ลองชื่อภาษาหรือรหัส เช่น German หรือ de</translation>
+        <translation>ลองชื่อภาษาหรือรหัส เช่น ภาษาเยอรมัน หรือ de</translation>
     </message>
     <message>
         <source>Clear search</source>
