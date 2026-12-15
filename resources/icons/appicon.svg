@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!--
+  SWProgrammer application icon - original vector master.
+  Artwork created for SWProgrammer; MIT licensed (see resources/icons/README.md).
+
+  Geometry is drawn full-bleed in a 1024 x 1024 coordinate space (the tile
+  spans 0..1024). The #artwork group scales the design to 824 x 824 and
+  centres it at (100, 100), leaving the ~10% safe margin used by desktop and
+  macOS icons. scripts/generate-icons.py derives the full-bleed (iOS, Android
+  legacy, Harmony) and adaptive-foreground renders from this file by editing
+  the #artwork transform and dropping #tile / #tile-rim; keep the ids stable.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="appicon-title appicon-desc">
+  <title id="appicon-title">SWProgrammer</title>
+  <desc id="appicon-desc">Rounded deep-slate application tile with an off-white chip outline, three pins per side and a cobalt lightning bolt.</desc>
+  <g id="artwork" transform="translate(100 100) scale(0.8046875)">
+    <g id="tile">
+      <rect id="tile-base" x="0" y="0" width="1024" height="1024" rx="232" fill="#101823"/>
+      <rect id="tile-plate" x="56" y="56" width="912" height="912" rx="176" fill="#17212E" stroke="#263243" stroke-width="4"/>
+      <g id="tile-rim">
+        <rect x="5" y="5" width="1014" height="1014" rx="227" fill="none" stroke="#263243" stroke-width="10"/>
+      </g>
+    </g>
+    <g id="mark">
+      <g id="pins" fill="#EDF2F8">
+        <rect x="359" y="220" width="50" height="100" rx="25"/>
+        <rect x="487" y="220" width="50" height="100" rx="25"/>
+        <rect x="615" y="220" width="50" height="100" rx="25"/>
+        <rect x="359" y="704" width="50" height="100" rx="25"/>
+        <rect x="487" y="704" width="50" height="100" rx="25"/>
+        <rect x="615" y="704" width="50" height="100" rx="25"/>
+        <rect x="220" y="359" width="100" height="50" rx="25"/>
+        <rect x="220" y="487" width="100" height="50" rx="25"/>
+        <rect x="220" y="615" width="100" height="50" rx="25"/>
+        <rect x="704" y="359" width="100" height="50" rx="25"/>
+        <rect x="704" y="487" width="100" height="50" rx="25"/>
+        <rect x="704" y="615" width="100" height="50" rx="25"/>
+      </g>
+      <rect id="chip" x="306" y="306" width="412" height="412" rx="80" fill="none" stroke="#EDF2F8" stroke-width="48"/>
+      <path id="bolt" d="M537 356 L414 531 L502 531 L488 668 L610 493 L522 493 Z" fill="#4A8CFF"/>
+    </g>
+  </g>
+</svg>
