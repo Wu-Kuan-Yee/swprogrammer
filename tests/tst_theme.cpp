@@ -135,7 +135,7 @@ void TestTheme::lightPaletteTokens()
     QCOMPARE(hex(theme.borderStrong()), QStringLiteral("#C5CFDB"));
     QCOMPARE(hex(theme.textPrimary()), QStringLiteral("#17212C"));
     QCOMPARE(hex(theme.textSecondary()), QStringLiteral("#566273"));
-    QCOMPARE(hex(theme.textMuted()), QStringLiteral("#7C8897"));
+    QCOMPARE(hex(theme.textMuted()), QStringLiteral("#5F6B7A"));
     QCOMPARE(hex(theme.accent()), QStringLiteral("#1F5FEB"));
     QCOMPARE(hex(theme.onAccent()), QStringLiteral("#FFFFFF"));
 
@@ -387,9 +387,9 @@ void TestTheme::accentContrast()
                  qPrintable(mode + QStringLiteral(" textSecondary/surface")));
         QVERIFY2(contrastRatio(theme.textSecondary(), theme.bg()) >= 4.5,
                  qPrintable(mode + QStringLiteral(" textSecondary/bg")));
-        QVERIFY2(contrastRatio(theme.textMuted(), theme.surface()) >= 3.0,
+        QVERIFY2(contrastRatio(theme.textMuted(), theme.surface()) >= 4.5,
                  qPrintable(mode + QStringLiteral(" textMuted/surface")));
-        QVERIFY2(contrastRatio(theme.textMuted(), theme.bg()) >= 3.0,
+        QVERIFY2(contrastRatio(theme.textMuted(), theme.bg()) >= 4.5,
                  qPrintable(mode + QStringLiteral(" textMuted/bg")));
 
         QVERIFY2(contrastRatio(theme.success(), theme.surface()) >= 4.5,

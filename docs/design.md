@@ -70,7 +70,7 @@ instantly. Sizes are in Qt device-independent pixels.
 | `borderStrong` | stronger hairline (#C5CFDB) | stronger hairline (#3C4A5E) |
 | `textPrimary` | near-black (#17212C) | near-white (#EDF2F8) |
 | `textSecondary` | slate (#566273) | cool grey (#A6B2C2) |
-| `textMuted` | muted slate (#7C8897) | muted grey (#7C899A) |
+| `textMuted` | muted slate (#5F6B7A) | muted grey (#7C899A) |
 | `accent` | interactive fill (default blue #1F5FEB) | interactive fill (default blue #2F6FE4) |
 | `accentHover` | hover fill | hover fill |
 | `accentPressed` | pressed fill | pressed fill |
@@ -264,4 +264,3 @@ external. No emoji, icon fonts, or remote assets.
   precise pointer; no pressure-specific behaviour is required.
 - Drag-and-drop and native file dialogs complement—not replace—the keyboard
   Browse flow.
-

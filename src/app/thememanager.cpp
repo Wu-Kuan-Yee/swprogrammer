@@ -122,7 +122,7 @@ Palette makePalette(bool dark, const QString& accentName)
         p.borderStrong = QColor("#C5CFDB");
         p.textPrimary = QColor("#17212C");
         p.textSecondary = QColor("#566273");
-        p.textMuted = QColor("#7C8897");
+        p.textMuted = QColor("#5F6B7A");
         p.accent = accent->lightFill;
         p.accentHover = accent->lightHover;
         p.accentPressed = accent->lightPressed;
