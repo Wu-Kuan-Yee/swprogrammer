@@ -1,0 +1,185 @@
+name: HarmonyOS NEXT HAP
+
+# Qt for HarmonyOS is a Qt 6.12 technology preview whose toolchain is currently
+# developed on Linux and is not installed on standard GitHub-hosted runners
+# (it needs a Qt for HarmonyOS kit, the OpenHarmony SDK, and the DevEco/OpenHarmony
+# hvigor build tool). This workflow therefore runs only on a self-hosted Linux
+# runner carrying the custom label `harmonyos`, or manually via workflow_dispatch
+# after the runner environment has been prepared.
+#
+# Self-hosted runner prerequisites (configure as runner environment variables):
+#   QT_ROOT                 Qt for HarmonyOS kit prefix (e.g. .../harmonyos_arm64_v8a)
+#   QT_HOST_PATH            Host Qt prefix containing host tools (e.g. .../gcc_64)
+#   OHOS_SDK_ROOT           OpenHarmony SDK root
+#   QT_HARMONYOS_HVIGOR     Path to hvigorw (or put hvigorw on PATH)
+#   JAVA_HOME               JDK required by the HarmonyOS signing/build tools
+# Optional:
+#   QT_HARMONYOS_HDC        Path to hdc (only for --install, not used here)
+#   QT_HARMONYOS_HAP_SIGN_TOOL / QT_HARMONYOS_JAVA
+#
+# Signing (optional; disabled unless the `sign` input is true):
+#   HARMONYOS_SIGNING_CERT_BASE64          base64 of the .cer file
+#   HARMONYOS_SIGNING_PROFILE_BASE64       base64 of the .p7b profile
+#   HARMONYOS_SIGNING_STORE_BASE64         base64 of the .p12 keystore
+#   HARMONYOS_SIGNING_KEY_ALIAS            keystore key alias
+#   HARMONYOS_SIGNING_PLAIN_KEY_PASSWORD   plain key password
+#   HARMONYOS_SIGNING_PLAIN_STORE_PASSWORD plain keystore password
+# Files are written to $RUNNER_TEMP/swp-harmony-signing, never to the workspace,
+# and removed by a final step. Encrypted passwords can instead be exported
+# directly in the runner environment (QT_HARMONYOS_SIGNING_KEY_PASSWORD /
+# QT_HARMONYOS_SIGNING_STORE_PASSWORD).
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "HAP build mode"
+        type: choice
+        options: [release, debug]
+        default: release
+      arch:
+        description: "Target ABI (arm64-v8a for devices, x86_64 for emulator)"
+        type: choice
+        options: [arm64-v8a, x86_64]
+        default: arm64-v8a
+      sign:
+        description: "Sign the HAP using HARMONYOS_SIGNING_* secrets"
+        type: boolean
+        default: false
+      project_only:
+        description: "Only generate the DevEco Studio project (skip hvigor)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: harmonyos-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  harmonyos:
+    name: HarmonyOS NEXT ${{ inputs.arch }} (${{ inputs.build_type }})
+    runs-on: [self-hosted, harmonyos]
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check HarmonyOS toolchain environment
+        shell: bash
+        run: |
+          set -eu
+          fail=0
+          for var in QT_ROOT QT_HOST_PATH OHOS_SDK_ROOT; do
+            if [ -z "${!var:-}" ]; then
+              echo "::error::${var} is not set on this self-hosted runner"
+              fail=1
+            fi
+          done
+          if ! command -v hvigorw >/dev/null 2>&1 && [ -z "${QT_HARMONYOS_HVIGOR:-}" ]; then
+            echo "::warning::hvigorw not on PATH and QT_HARMONYOS_HVIGOR is unset; HAP build may fail (use project_only for project generation)"
+          fi
+          if [ ! -d "${QT_ROOT:-/nonexistent}" ]; then
+            echo "::error::QT_ROOT does not point to a Qt for HarmonyOS kit: ${QT_ROOT:-<unset>}"
+            fail=1
+          fi
+          if [ "$fail" -ne 0 ]; then
+            echo "See docs/packaging.md#harmonyos-next-hap for the required runner setup."
+            exit 1
+          fi
+          echo "Qt kit: ${QT_ROOT}"
+          echo "Host Qt: ${QT_HOST_PATH}"
+          echo "OpenHarmony SDK: ${OHOS_SDK_ROOT}"
+          command -v hvigorw || true
+
+      - name: Materialize signing material from secrets
+        if: ${{ inputs.sign }}
+        shell: bash
+        env:
+          CERT_B64: ${{ secrets.HARMONYOS_SIGNING_CERT_BASE64 }}
+          PROFILE_B64: ${{ secrets.HARMONYOS_SIGNING_PROFILE_BASE64 }}
+          STORE_B64: ${{ secrets.HARMONYOS_SIGNING_STORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.HARMONYOS_SIGNING_KEY_ALIAS }}
+          PLAIN_KEY_PASSWORD: ${{ secrets.HARMONYOS_SIGNING_PLAIN_KEY_PASSWORD }}
+          PLAIN_STORE_PASSWORD: ${{ secrets.HARMONYOS_SIGNING_PLAIN_STORE_PASSWORD }}
+        run: |
+          set -eu
+          if [ -z "${CERT_B64:-}" ] || [ -z "${PROFILE_B64:-}" ] || [ -z "${STORE_B64:-}" ] || [ -z "${KEY_ALIAS:-}" ]; then
+            echo "::error::sign=true but one or more HARMONYOS_SIGNING_* secrets are missing"
+            exit 1
+          fi
+          SIGN_DIR="$RUNNER_TEMP/swp-harmony-signing"
+          rm -rf "$SIGN_DIR"
+          mkdir -p "$SIGN_DIR"
+          printf '%s' "$CERT_B64" | base64 -d > "$SIGN_DIR/swprogrammer.cer"
+          printf '%s' "$PROFILE_B64" | base64 -d > "$SIGN_DIR/swprogrammer.p7b"
+          printf '%s' "$STORE_B64" | base64 -d > "$SIGN_DIR/swprogrammer.p12"
+          chmod 600 "$SIGN_DIR"/*
+          {
+            echo "QT_HARMONYOS_SIGNING_CERT_PATH=$SIGN_DIR/swprogrammer.cer"
+            echo "QT_HARMONYOS_SIGNING_PROFILE=$SIGN_DIR/swprogrammer.p7b"
+            echo "QT_HARMONYOS_SIGNING_STORE_FILE=$SIGN_DIR/swprogrammer.p12"
+            echo "QT_HARMONYOS_SIGNING_KEY_ALIAS=$KEY_ALIAS"
+            echo "QT_HARMONYOS_SIGNING_PLAIN_KEY_PASSWORD=$PLAIN_KEY_PASSWORD"
+            echo "QT_HARMONYOS_SIGNING_PLAIN_STORE_PASSWORD=$PLAIN_STORE_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build HAP
+        shell: bash
+        run: |
+          set -eu
+          args=(
+            "--arch" "${{ inputs.arch }}"
+            "--qt-prefix" "$QT_ROOT"
+            "--host-qt" "$QT_HOST_PATH"
+            "--build-dir" "$RUNNER_TEMP/swp-harmony-build"
+            "--dist-dir" "$GITHUB_WORKSPACE/dist/harmony"
+          )
+          if [ "${{ inputs.build_type }}" = "release" ]; then
+            args+=("--release")
+          else
+            args+=("--debug")
+          fi
+          if [ "${{ inputs.project_only }}" = "true" ]; then
+            args+=("--project-only")
+          fi
+          if [ "${{ inputs.sign }}" = "true" ]; then
+            args+=("--require-sign")
+          fi
+          bash scripts/build-harmony.sh "${args[@]}"
+
+      - name: Check generated project
+        if: ${{ inputs.project_only }}
+        shell: bash
+        run: |
+          PROJECT_DIR="$RUNNER_TEMP/swp-harmony-build/src/harmonyos-build-swprogrammer"
+          echo "Generated DevEco Studio project: $PROJECT_DIR"
+          find "$PROJECT_DIR" -maxdepth 2 -name '*.json5' -o -maxdepth 3 -name 'module.json5' | sort
+
+      - name: Upload HAP artifact
+        if: ${{ !inputs.project_only }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWProgrammer-HarmonyOS-${{ inputs.arch }}-${{ inputs.build_type }}
+          path: |
+            dist/harmony/**
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload generated project (project_only)
+        if: ${{ inputs.project_only }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWProgrammer-HarmonyOS-project
+          path: |
+            ${{ runner.temp }}/swp-harmony-build/src/harmonyos-build-swprogrammer/**
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Remove signing material
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "$RUNNER_TEMP/swp-harmony-signing" || true

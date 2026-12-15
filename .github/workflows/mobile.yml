@@ -1,0 +1,235 @@
+name: Mobile and Web builds
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "packaging/**"
+      - "cmake/**"
+      - "scripts/**"
+      - "resources/**"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - ".github/workflows/mobile.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "packaging/**"
+      - "cmake/**"
+      - "scripts/**"
+      - "resources/**"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - ".github/workflows/mobile.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: "6.8.3"
+  # Qt 6.8 pairs with Emscripten 3.1.56; Qt 6.12 pairs with Emscripten 5.0.5.
+  EMSCRIPTEN_VERSION: "3.1.56"
+  # Qt 6.8 Android targets NDK 26.1.10909125 and JDK 17.
+  ANDROID_NDK_VERSION: "26.1.10909125"
+  ANDROID_API_LEVEL: "35"
+
+jobs:
+  android:
+    name: Android arm64-v8a (release, unsigned)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: >-
+            platform-tools
+            platforms;android-${{ env.ANDROID_API_LEVEL }}
+            build-tools;${{ env.ANDROID_API_LEVEL }}.0.0
+            ndk;${{ env.ANDROID_NDK_VERSION }}
+
+      - name: Export Android SDK/NDK environment
+        shell: bash
+        run: |
+          SDKDIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/.android/sdk}}"
+          if [ ! -d "$SDKDIR" ]; then
+            echo "::error::Android SDK directory not found at $SDKDIR"
+            exit 1
+          fi
+          echo "ANDROID_SDK_ROOT=$SDKDIR" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDKDIR" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$SDKDIR/ndk/${{ env.ANDROID_NDK_VERSION }}" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDKDIR/ndk/${{ env.ANDROID_NDK_VERSION }}" >> "$GITHUB_ENV"
+          # Keep Gradle caches inside the workspace so they can be cached.
+          echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle" >> "$GITHUB_ENV"
+
+      - name: Install Qt ${{ env.QT_VERSION }} for Android (arm64-v8a)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: all_os
+          target: android
+          arch: android_arm64_v8a
+          # Qt SerialPort is intentionally not installed for Android: Qt
+          # SerialPort opens /dev nodes and cannot reach USB-OTG adapters on
+          # Android, so the Android build ships without serial bootloader
+          # support (simulator + firmware inspection only).
+          cache: true
+          cache-key-prefix: swp-qt-android-arm64
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gradle
+          key: gradle-${{ runner.os }}-${{ hashFiles('packaging/android/**') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Build release APK (unsigned)
+        shell: bash
+        run: |
+          bash scripts/build-android.sh \
+            --release \
+            --qt-prefix "$QT_ROOT_DIR" \
+            --build-dir build/android \
+            --dist-dir dist/android
+
+      - name: Check release APK
+        shell: bash
+        run: |
+          ls -lh dist/android
+          # Release artifacts are unsigned unless QT_ANDROID_KEYSTORE_* secrets
+          # are configured; sign before distributing (docs/packaging.md).
+          UNZIP_LIST="$(unzip -l dist/android/*.apk)"
+          echo "$UNZIP_LIST" | grep -q 'lib/arm64-v8a/libswprogrammer_arm64-v8a.so'
+          echo "$UNZIP_LIST" | grep -q 'AndroidManifest.xml'
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWProgrammer-Android-arm64-v8a-release-unsigned
+          path: |
+            dist/android/**
+          if-no-files-found: error
+          retention-days: 14
+
+  ios:
+    name: iOS/iPadOS (unsigned device archive)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Qt ${{ env.QT_VERSION }} for iOS
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: mac
+          target: ios
+          arch: ios
+          cache: true
+          cache-key-prefix: swp-qt-ios
+
+      - name: Build unsigned iOS archive
+        shell: bash
+        run: |
+          # No Apple Developer credentials are required for an unsigned archive;
+          # signed IPAs are produced by release engineering with --mode ipa.
+          bash scripts/build-ios.sh \
+            --mode unsigned \
+            --qt-prefix "$QT_ROOT_DIR" \
+            --build-dir build/ios \
+            --dist-dir dist/ios
+
+      - name: Check archive contents
+        shell: bash
+        run: |
+          ls -lh dist/ios
+          unzip -l dist/ios/*.xcarchive.zip | grep -E 'Info.plist|swprogrammer.app/Contents/MacOS/swprogrammer|Assets.car|AppIcon' | head -20
+
+      - name: Upload unsigned archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWProgrammer-iOS-unsigned-xcarchive
+          path: |
+            dist/ios/**
+          if-no-files-found: error
+          retention-days: 14
+
+  web:
+    name: WebAssembly (wasm32, single-threaded)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Emscripten ${{ env.EMSCRIPTEN_VERSION }}
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: ${{ env.EMSCRIPTEN_VERSION }}
+          actions-cache-folder: emsdk-cache
+
+      - name: Install Qt ${{ env.QT_VERSION }} for WebAssembly
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: all_os
+          target: wasm
+          arch: wasm_singlethread
+          cache: true
+          cache-key-prefix: swp-qt-wasm-singlethread
+
+      - name: Build WebAssembly bundle
+        shell: bash
+        run: |
+          bash scripts/build-web.sh \
+            --qt-prefix "$QT_ROOT_DIR" \
+            --build-dir build/web \
+            --dist-dir dist/web
+
+      - name: Smoke-test the static web bundle
+        shell: bash
+        run: |
+          ls -lh dist/web
+          python3 packaging/web/serve.py dist/web --port 8099 &
+          SERVE_PID=$!
+          trap 'kill "$SERVE_PID" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8099/ >/dev/null 2>&1; then break; fi
+            sleep 0.5
+          done
+          curl -fsS http://127.0.0.1:8099/ | grep -q 'swprogrammer_entry'
+          curl -fsS -o /dev/null -w '%{content_type}\n' http://127.0.0.1:8099/swprogrammer.wasm | grep -q 'application/wasm'
+          python3 - <<'PY'
+          import json
+          with open("dist/web/manifest.webmanifest", encoding="utf-8") as fh:
+              manifest = json.load(fh)
+          assert manifest["name"] == "SWProgrammer"
+          assert len(manifest["icons"]) >= 2
+          print("manifest.webmanifest OK")
+          PY
+
+      - name: Upload web bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWProgrammer-WebAssembly-wasm32
+          path: |
+            dist/web/**
+          if-no-files-found: error
+          retention-days: 14

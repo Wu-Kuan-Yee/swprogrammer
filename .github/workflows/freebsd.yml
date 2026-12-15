@@ -1,0 +1,95 @@
+name: FreeBSD (best effort)
+
+# FreeBSD is a community-supported desktop Unix target: the C++/QML code and
+# the install rules are platform-neutral, and Qt 6 is available from the
+# FreeBSD package collection (`qt6-*`). This workflow builds and tests in a
+# FreeBSD VM through vmactions/freebsd-vm.
+#
+# The job is intentionally best-effort (continue-on-error: true): FreeBSD
+# package names and Qt versions in the quarterly repository change over time,
+# and the VM is slow. A red run here is a signal to check package/Qt
+# availability, not necessarily a code regression. See docs/platform-support.md
+# for the support tier and known caveats.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "cmake/**"
+      - "packaging/**"
+      - "resources/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/freebsd.yml"
+
+concurrency:
+  group: freebsd-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  freebsd:
+    name: FreeBSD 14 (build, test, install, TGZ)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build and test in FreeBSD VM
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14.3"
+          usesh: true
+          prepare: |
+            set -eu
+            pkg bootstrap -y
+            pkg update -f
+            # Qt 6 desktop stack from ports/packages. qt6-quickcontrols2 is
+            # merged into qt6-declarative in newer Qt releases; the optional
+            # install keeps this working on both layouts.
+            pkg install -y cmake ninja pkgconf \
+              qt6-base qt6-declarative qt6-svg qt6-tools qt6-translations qt6-serialport
+            pkg install -y qt6-quickcontrols2 || true
+          run: |
+            set -eu
+            echo "== FreeBSD $(freebsd-version) / $(uname -m) =="
+            cmake -S . -B build/freebsd -G Ninja \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_PREFIX_PATH=/usr/local \
+              -DSWP_BUILD_TESTS=ON
+            cmake --build build/freebsd --parallel "$(sysctl -n hw.ncpu)"
+            ctest --test-dir build/freebsd --output-on-failure
+
+            echo "== install rule check =="
+            cmake --install build/freebsd --prefix "$PWD/stage/freebsd" --config Release
+            test -x stage/freebsd/bin/swprogrammer
+            test -f stage/freebsd/share/applications/io.swprogrammer.SWProgrammer.desktop
+            test -f stage/freebsd/share/metainfo/io.swprogrammer.SWProgrammer.metainfo.xml
+            test -f stage/freebsd/share/icons/hicolor/512x512/apps/io.swprogrammer.SWProgrammer.png
+            test -f stage/freebsd/share/doc/SWProgrammer/LICENSE
+            echo "install tree OK"
+
+            echo "== docs check =="
+            test -f docs/packaging.md
+            test -f docs/platform-support.md
+            grep -q "FreeBSD" docs/platform-support.md
+
+            echo "== CPack TGZ =="
+            mkdir -p dist/freebsd
+            cpack --config build/freebsd/CPackConfig.cmake -G TGZ -B "$PWD/dist/freebsd"
+            ls -lh dist/freebsd
+
+      - name: Upload FreeBSD tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWProgrammer-FreeBSD-x86_64
+          path: dist/freebsd/**
+          if-no-files-found: warn
+          retention-days: 14

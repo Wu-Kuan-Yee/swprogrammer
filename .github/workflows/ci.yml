@@ -1,0 +1,193 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: "6.8.3"
+  # The project targets Qt 6.8 LTS as its minimum supported release; the same
+  # source also builds against Qt 6.12 (see docs/platform-support.md).
+  SWP_BUILD_TESTS: "ON"
+
+jobs:
+  desktop:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x86_64
+            os: ubuntu-24.04
+            qt_host: linux
+            qt_arch: linux_gcc_64
+            artifact_name: SWProgrammer-Linux-x86_64
+            primary: true
+          - name: Linux arm64
+            os: ubuntu-24.04-arm
+            qt_host: linux_arm64
+            qt_arch: linux_gcc_arm64
+            artifact_name: SWProgrammer-Linux-arm64
+            primary: false
+          - name: Windows x86_64
+            os: windows-latest
+            qt_host: windows
+            qt_arch: win64_msvc2022_64
+            artifact_name: SWProgrammer-Windows-x86_64
+            primary: false
+          - name: macOS arm64
+            os: macos-latest
+            qt_host: mac
+            qt_arch: clang_64
+            artifact_name: SWProgrammer-macOS-arm64
+            primary: false
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 \
+            libfontconfig1 libfreetype6 libdbus-1-3
+
+      - name: Install Qt ${{ env.QT_VERSION }} (desktop, ${{ matrix.qt_arch }})
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: ${{ matrix.qt_host }}
+          target: desktop
+          arch: ${{ matrix.qt_arch }}
+          # SerialPort is an addon archive in Qt 6.8; it enables the UART
+          # bootloader backends. The build degrades gracefully without it.
+          modules: qtserialport
+          cache: true
+          cache-key-prefix: swp-qt-${{ matrix.qt_arch }}
+
+      - name: Validate translation and icon tooling (Linux x86_64)
+        if: matrix.primary
+        shell: bash
+        run: |
+          if [ -f scripts/check-translations.py ]; then
+            python3 scripts/check-translations.py
+          else
+            echo "scripts/check-translations.py not present; skipping translation check"
+          fi
+          if [ -f scripts/generate-examples.py ]; then
+            python3 scripts/generate-examples.py --check
+          fi
+          # Icon drift checking needs Pillow and an SVG rasterizer
+          # (rsvg-convert/inkscape/ImageMagick); run it when those are available.
+          if [ -f scripts/generate-icons.py ] \
+              && python3 -c 'import PIL' >/dev/null 2>&1 \
+              && { command -v rsvg-convert >/dev/null 2>&1 \
+                   || command -v inkscape >/dev/null 2>&1 \
+                   || command -v magick >/dev/null 2>&1 \
+                   || command -v convert >/dev/null 2>&1; }; then
+            python3 scripts/generate-icons.py --check
+          else
+            echo "Pillow or an SVG rasterizer is not installed; skipping generate-icons.py --check"
+          fi
+
+      - name: Configure, build and test (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          bash scripts/build-desktop.sh \
+            --build-type Release \
+            --build-dir build/ci \
+            --qt-prefix "$QT_ROOT_DIR" \
+            --tests
+
+      - name: Configure, build and test (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          bash scripts/build-desktop.sh \
+            --build-type Release \
+            --build-dir build/ci \
+            --qt-prefix "$QT_ROOT_DIR" \
+            --tests
+
+      - name: Set up MSVC developer environment (Windows)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure, build and test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cmake -S . -B build/ci -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DSWP_BUILD_TESTS=ON `
+            -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build/ci --parallel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build/ci --output-on-failure
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          # CI Qt comes from aqtinstall, not from distribution packages, so
+          # dpkg-shlibdeps cannot map its libraries to distro package names.
+          # Build the portable TGZ here; DEB/RPM packages belong in a
+          # distro-native build (see docs/packaging.md).
+          bash scripts/package-linux.sh \
+            --build-dir build/ci \
+            --dist-dir dist/linux \
+            --qt-prefix "$QT_ROOT_DIR" \
+            --skip-build \
+            --generators "TGZ"
+
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          bash scripts/package-macos.sh \
+            --build-dir build/ci \
+            --dist-dir dist/macos \
+            --qt-prefix "$QT_ROOT_DIR" \
+            --skip-build
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./scripts/package-windows.ps1 `
+            -BuildDir build/ci `
+            -DistDir dist/windows `
+            -QtPrefix $env:QT_ROOT_DIR `
+            -SkipBuild `
+            -NoInstaller
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: |
+            dist/**
+            build/ci/Testing/**
+          if-no-files-found: error
+          retention-days: 14
