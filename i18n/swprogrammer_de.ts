@@ -1821,7 +1821,7 @@
     <message>
         <source>Auto</source>
         <extracomment>Appearance mode that follows the system setting</extracomment>
-        <translation>Automatisch</translation>
+        <translation>Auto</translation>
     </message>
     <message>
         <source>Light</source>
@@ -2551,11 +2551,11 @@ Page title shown in the compact top bar</extracomment>
     <message>
         <source>Hide log</source>
         <extracomment>Toggle the session log console</extracomment>
-        <translation>Protokoll ausblenden</translation>
+        <translation>Log ausblenden</translation>
     </message>
     <message>
         <source>Show log</source>
-        <translation>Protokoll anzeigen</translation>
+        <translation>Log anzeigen</translation>
     </message>
     <message>
         <source>Hide the session log</source>
@@ -2568,7 +2568,7 @@ Page title shown in the compact top bar</extracomment>
     <message>
         <source>Copy log</source>
         <extracomment>Copy the session log to the clipboard</extracomment>
-        <translation>Protokoll kopieren</translation>
+        <translation>Log kopieren</translation>
     </message>
     <message>
         <source>Copy the full session log</source>

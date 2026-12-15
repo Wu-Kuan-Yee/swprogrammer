@@ -2330,7 +2330,7 @@ Page title shown in the compact top bar</extracomment>
         <extracomment>Navigation item and page title for detected targets
 ----------
 Page title shown in the compact top bar</extracomment>
-        <translation>მოწყობილობები</translation>
+        <translation>მოწყობილობა</translation>
     </message>
     <message>
         <source>History</source>
