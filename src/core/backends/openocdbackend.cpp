@@ -6,9 +6,13 @@
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QFileInfo>
+#include <QtCore/qtconfigmacros.h>
+
+#if QT_CONFIG(process)
 #include <QProcess>
 #include <QRegularExpression>
 #include <QThread>
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -17,14 +21,16 @@ namespace swp {
 
 namespace {
 
+#if QT_CONFIG(process)
 constexpr qint64 kStartTimeoutMs = 5000;
 constexpr qint64 kPollIntervalMs = 25;
 constexpr qint64 kTerminateTimeoutMs = 500;
 constexpr qint64 kKillWaitMs = 1000;
 constexpr qint64 kProcessTimeoutMs = 10 * 60 * 1000; // hard safety limit
+constexpr int kMaxBufferedLineBytes = 8192;
+#endif
 constexpr qint64 kProgressIntervalMs = 33;
 constexpr int kMaxLogLineLength = 1000;
-constexpr int kMaxBufferedLineBytes = 8192;
 
 QString shortForLog(const QString& value)
 {
@@ -33,6 +39,7 @@ QString shortForLog(const QString& value)
     return value.left(kMaxLogLineLength - 3) + QStringLiteral("...");
 }
 
+#if QT_CONFIG(process)
 // Strips ANSI colour sequences and control characters and bounds the length so
 // arbitrary tool output cannot flood the log model or break QML text layout.
 QString cleanupLine(const QString& raw)
@@ -95,6 +102,32 @@ bool isPlainTclChar(QChar ch)
     return (u >= 'A' && u <= 'Z') || (u >= 'a' && u <= 'z') || (u >= '0' && u <= '9')
         || u == '/' || u == '.' || u == '_' || u == '-' || u == '+' || u == ':'
         || u == '@' || u == ',' || u == '=' || u == '~';
+}
+
+// Translates the user-facing SWD/JTAG choice into the transport name that the
+// selected adapter config actually understands. ST-LINK adapters use the HLA
+// (or dapdirect) transport names; plain "swd"/"jtag" are rejected by OpenOCD
+// for those drivers ("Debug adapter doesn't support 'swd' transport").
+// Everything else keeps the standard names.
+QString transportForAdapter(const QString& adapterPath, const QString& transport)
+{
+    // Accept either separator when extracting the config basename so the
+    // mapping also works for Windows-style paths entered on other platforms.
+    QString normalized = adapterPath;
+    normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
+    const QString adapterName = QFileInfo(normalized).fileName().toLower();
+    const bool swd = transport == QStringLiteral("swd");
+
+    if (adapterName == QStringLiteral("stlink.cfg")
+        || adapterName == QStringLiteral("stlink-v1.cfg")
+        || adapterName == QStringLiteral("stlink-v2.cfg")
+        || adapterName == QStringLiteral("stlink-v2-1.cfg")) {
+        return swd ? QStringLiteral("hla_swd") : QStringLiteral("hla_jtag");
+    }
+    if (adapterName == QStringLiteral("stlink-dap.cfg"))
+        return swd ? QStringLiteral("dapdirect_swd") : QStringLiteral("dapdirect_jtag");
+
+    return transport;
 }
 
 // Quotes one word for inclusion in the Tcl command string passed to `-c`.
@@ -174,6 +207,7 @@ int errorLineRank(const QString& lower)
         return 2;
     return 3; // Explicit Error:/Fatal/** Error lines.
 }
+#endif // QT_CONFIG(process)
 
 } // namespace
 
@@ -243,6 +277,7 @@ QStringList OpenOcdBackend::buildArguments(const FlashOptions& options,
     const QString transport = options.transport.trimmed().toLower();
     if (transportHasControl || (transport != QStringLiteral("swd") && transport != QStringLiteral("jtag")))
         return fail(QCoreApplication::translate("Backends", "The OpenOCD transport must be either SWD or JTAG."));
+    const QString openOcdTransport = transportForAdapter(adapter, transport);
 
     QString quotedPath;
     if (!quoteTclWord(image.sourcePath, &quotedPath))
@@ -273,7 +308,7 @@ QStringList OpenOcdBackend::buildArguments(const FlashOptions& options,
     // relying on Tcl command separators inside a single `-c` string.
     return {
         QStringLiteral("-f"), adapter,
-        QStringLiteral("-c"), QStringLiteral("transport select ") + transport,
+        QStringLiteral("-c"), QStringLiteral("transport select ") + openOcdTransport,
         QStringLiteral("-f"), target,
         QStringLiteral("-c"), programCommand,
     };
@@ -427,6 +462,11 @@ FlashResult OpenOcdBackend::flash(const FlashContext& context)
                                 : argumentError);
     }
 
+#if !QT_CONFIG(process)
+    // QProcess is not available on this platform (for example iOS or
+    // WebAssembly), so OpenOCD cannot be launched even when it is configured.
+    return failedResult(QCoreApplication::translate("Backends", "OpenOCD is not available on this platform."));
+#else
     QString configuredExecutable = context.options.openOcdPath.trimmed();
     if (configuredExecutable.isEmpty())
         configuredExecutable = context.device.toolPath.trimmed();
@@ -674,6 +714,7 @@ FlashResult OpenOcdBackend::flash(const FlashContext& context)
         errorMessage = QCoreApplication::translate("Backends", "OpenOCD reported an error.");
     }
     return failedResult(errorMessage);
+#endif // QT_CONFIG(process)
 }
 
 } // namespace swp

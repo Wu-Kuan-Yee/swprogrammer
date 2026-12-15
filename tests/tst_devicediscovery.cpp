@@ -54,6 +54,13 @@ QString createFakeOpenOcd(const QString& directory, const QString& baseName)
     return path;
 }
 
+bool isPseudoSerialName(const QString& value)
+{
+    const QString lower = value.toLower();
+    return lower.contains(QStringLiteral("bluetooth-incoming-port"))
+        || lower.contains(QStringLiteral("debug-console"));
+}
+
 int transportRank(TransportKind kind)
 {
     switch (kind) {
@@ -110,6 +117,10 @@ void verifyScanInvariants(const DiscoveryResult& result)
         case TransportKind::Serial:
             QVERIFY(!device.openPath.isEmpty());
             QCOMPARE(device.id, QStringLiteral("serial:") + device.openPath);
+            QVERIFY(!isPseudoSerialName(device.portName));
+            QVERIFY(!isPseudoSerialName(device.openPath));
+            QVERIFY(!isPseudoSerialName(device.displayName));
+            QVERIFY(!isPseudoSerialName(device.detail));
             QVERIFY(protocol == QStringLiteral("stm32") || protocol == QStringLiteral("stk500"));
             if (device.hasVendorIds) {
                 const QString idsText = QStringLiteral("%1:%2")
@@ -172,6 +183,8 @@ private slots:
     void scanRespectsToggles();
     void fullScanInvariants();
     void serialPortInvariants();
+    void serialPortFiltering_data();
+    void serialPortFiltering();
     void uf2VolumeInvariants();
     void findOpenOcdWithConfiguredPath();
     void findOpenOcdRejectsInvalidPaths();
@@ -371,7 +384,135 @@ void TestDeviceDiscovery::serialPortInvariants()
         previousPort = device.portName;
         previousPath = device.openPath;
     }
+
+    // macOS pseudo-ports and the tty.* duplicate of a cu.* device must never be
+    // offered as targets.
+    QSet<QString> reportedNames;
+    for (const DeviceDescriptor& device : ports) {
+        if (!device.portName.isEmpty())
+            reportedNames.insert(device.portName.toLower());
+        const QString locationName = QFileInfo(device.openPath).fileName().toLower();
+        if (!locationName.isEmpty())
+            reportedNames.insert(locationName);
+        QVERIFY(!isPseudoSerialName(device.portName));
+        QVERIFY(!isPseudoSerialName(device.openPath));
+        QVERIFY(!isPseudoSerialName(device.displayName));
+    }
+#if defined(Q_OS_MACOS)
+    for (const DeviceDescriptor& device : ports) {
+        if (device.portName.startsWith(QStringLiteral("tty."), Qt::CaseInsensitive)) {
+            const QString cuName = QStringLiteral("cu.") + device.portName.mid(4).toLower();
+            QVERIFY2(!reportedNames.contains(cuName),
+                     qPrintable(device.portName + QStringLiteral(" duplicates ") + cuName));
+        }
+    }
 #endif
+#endif
+}
+
+void TestDeviceDiscovery::serialPortFiltering_data()
+{
+    QTest::addColumn<QString>("portName");
+    QTest::addColumn<QString>("systemLocation");
+    QTest::addColumn<QString>("description");
+    QTest::addColumn<QStringList>("allPortNames");
+    QTest::addColumn<bool>("expectedSkip");
+
+    // macOS pseudo-ports are filtered on every platform.
+    QTest::newRow("bluetooth cu") << QStringLiteral("cu.Bluetooth-Incoming-Port")
+                                  << QStringLiteral("/dev/cu.Bluetooth-Incoming-Port")
+                                  << QStringLiteral("n/a") << QStringList() << true;
+    QTest::newRow("bluetooth tty") << QStringLiteral("tty.Bluetooth-Incoming-Port")
+                                   << QStringLiteral("/dev/tty.Bluetooth-Incoming-Port")
+                                   << QStringLiteral("n/a") << QStringList() << true;
+    QTest::newRow("bluetooth name only") << QStringLiteral("Bluetooth-Incoming-Port")
+                                         << QString() << QString() << QStringList() << true;
+    QTest::newRow("bluetooth description") << QStringLiteral("usbserial-110")
+                                            << QStringLiteral("/dev/cu.usbserial-110")
+                                            << QStringLiteral("Bluetooth-Incoming-Port bridge")
+                                            << QStringList() << true;
+    QTest::newRow("bluetooth lower case") << QStringLiteral("cu.bluetooth-incoming-port")
+                                          << QStringLiteral("/dev/cu.bluetooth-incoming-port")
+                                          << QString() << QStringList() << true;
+    QTest::newRow("debug console cu") << QStringLiteral("cu.debug-console")
+                                      << QStringLiteral("/dev/cu.debug-console")
+                                      << QString() << QStringList() << true;
+    QTest::newRow("debug console tty") << QStringLiteral("tty.debug-console")
+                                       << QStringLiteral("/dev/tty.debug-console")
+                                       << QString() << QStringList() << true;
+    QTest::newRow("debug console mixed case") << QStringLiteral("DEBUG-CONSOLE")
+                                              << QString() << QString() << QStringList() << true;
+    QTest::newRow("debug console path only") << QString()
+                                             << QStringLiteral("/dev/cu.debug-console")
+                                             << QStringLiteral("n/a") << QStringList() << true;
+
+    // Ordinary targets are kept unchanged.
+    QTest::newRow("cu usb serial") << QStringLiteral("cu.usbserial-110")
+                                   << QStringLiteral("/dev/cu.usbserial-110")
+                                   << QStringLiteral("USB Serial")
+                                   << QStringList{QStringLiteral("cu.usbserial-110"), QStringLiteral("tty.usbserial-110")}
+                                   << false;
+    QTest::newRow("tty without cu") << QStringLiteral("tty.usbserial-110")
+                                    << QStringLiteral("/dev/tty.usbserial-110")
+                                    << QStringLiteral("USB Serial")
+                                    << QStringList{QStringLiteral("tty.usbserial-110")} << false;
+    QTest::newRow("windows com port") << QStringLiteral("COM3") << QStringLiteral("COM3")
+                                      << QStringLiteral("USB Serial Port (COM3)")
+                                      << QStringList{QStringLiteral("COM3")} << false;
+    QTest::newRow("linux ttyUSB") << QStringLiteral("ttyUSB0") << QStringLiteral("/dev/ttyUSB0")
+                                  << QStringLiteral("USB Serial")
+                                  << QStringList{QStringLiteral("ttyUSB0")} << false;
+    QTest::newRow("tty with unrelated cu") << QStringLiteral("tty.usbserial-110")
+                                           << QStringLiteral("/dev/tty.usbserial-110")
+                                           << QString()
+                                           << QStringList{QStringLiteral("cu.other-device")} << false;
+    QTest::newRow("unrelated adapter") << QStringLiteral("cu.usbmodem1101")
+                                       << QStringLiteral("/dev/cu.usbmodem1101")
+                                       << QStringLiteral("STM32 STLink")
+                                       << QStringList{QStringLiteral("cu.usbmodem1101")} << false;
+
+    // On macOS a tty.* node is hidden when its cu.* peer is present.
+#if defined(Q_OS_MACOS)
+    QTest::newRow("macos tty duplicate") << QStringLiteral("tty.usbserial-110")
+                                         << QStringLiteral("/dev/tty.usbserial-110")
+                                         << QStringLiteral("USB Serial")
+                                         << QStringList{QStringLiteral("cu.usbserial-110"), QStringLiteral("tty.usbserial-110")}
+                                         << true;
+    QTest::newRow("macos tty duplicate path only") << QString()
+                                                   << QStringLiteral("/dev/tty.usbserial-110")
+                                                   << QString()
+                                                   << QStringList{QStringLiteral("cu.usbserial-110")} << true;
+    QTest::newRow("macos tty duplicate case") << QStringLiteral("tty.UsbSerial-110")
+                                              << QStringLiteral("/dev/tty.UsbSerial-110")
+                                              << QString()
+                                              << QStringList{QStringLiteral("cu.usbserial-110")} << true;
+#else
+    QTest::newRow("macos tty duplicate") << QStringLiteral("tty.usbserial-110")
+                                         << QStringLiteral("/dev/tty.usbserial-110")
+                                         << QStringLiteral("USB Serial")
+                                         << QStringList{QStringLiteral("cu.usbserial-110"), QStringLiteral("tty.usbserial-110")}
+                                         << false;
+    QTest::newRow("macos tty duplicate path only") << QString()
+                                                   << QStringLiteral("/dev/tty.usbserial-110")
+                                                   << QString()
+                                                   << QStringList{QStringLiteral("cu.usbserial-110")} << false;
+    QTest::newRow("macos tty duplicate case") << QStringLiteral("tty.UsbSerial-110")
+                                              << QStringLiteral("/dev/tty.UsbSerial-110")
+                                              << QString()
+                                              << QStringList{QStringLiteral("cu.usbserial-110")} << false;
+#endif
+}
+
+void TestDeviceDiscovery::serialPortFiltering()
+{
+    QFETCH(QString, portName);
+    QFETCH(QString, systemLocation);
+    QFETCH(QString, description);
+    QFETCH(QStringList, allPortNames);
+    QFETCH(bool, expectedSkip);
+
+    QCOMPARE(DeviceDiscovery::shouldSkipSerialPort(portName, systemLocation, description, allPortNames),
+             expectedSkip);
 }
 
 void TestDeviceDiscovery::uf2VolumeInvariants()

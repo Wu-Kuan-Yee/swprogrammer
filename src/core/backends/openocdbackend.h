@@ -7,7 +7,12 @@ namespace swp {
 
 // External-programmer adapter that drives OpenOCD for SWD/JTAG targets (ARM,
 // RISC-V, MIPS, and other architectures supported by OpenOCD). Runs
-// `openocd -f <adapter> -f <target> -c "program <image> [verify] [reset] exit"`.
+// `openocd -f <adapter> -c "transport select <transport>" -f <target>
+//  -c "program <image> [0x<address>] [verify] [reset] exit"`.
+// The transport is selected between the adapter and target configs because
+// target configs may auto-select a transport while loading. ST-LINK adapter
+// configs map the SWD/JTAG choice to their HLA or dapdirect transport names;
+// all other adapters use the plain `swd`/`jtag` names.
 // Progress is parsed from OpenOCD's output where available; otherwise the
 // operation is reported as an indeterminate activity.
 class OpenOcdBackend final : public FlashBackend {

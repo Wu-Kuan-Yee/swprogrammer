@@ -115,11 +115,71 @@ QString DeviceDiscovery::findOpenOcd(const QString& configuredPath)
     return resolveExecutablePath(QStringLiteral("openocd"));
 }
 
+bool DeviceDiscovery::shouldSkipSerialPort(const QString& portName,
+                                           const QString& systemLocation,
+                                           const QString& description,
+                                           const QStringList& allPortNames)
+{
+    const QString lowerPort = portName.toLower();
+    const QString lowerLocation = systemLocation.toLower();
+    const QString lowerDescription = description.toLower();
+
+    // macOS exposes pseudo-ports for incoming Bluetooth connections and the
+    // system debug console. They cannot host a bootloader and only clutter the
+    // target list; the names are specific enough to filter on every platform.
+    static const QStringList kPseudoPortMarkers = {
+        QStringLiteral("bluetooth-incoming-port"),
+        QStringLiteral("debug-console"),
+    };
+    for (const QString& marker : kPseudoPortMarkers) {
+        if (lowerPort.contains(marker) || lowerLocation.contains(marker)
+            || lowerDescription.contains(marker)) {
+            return true;
+        }
+    }
+
+#if defined(Q_OS_MACOS)
+    // Outgoing serial connections belong on cu.*; a tty.* node for the same
+    // UART is a duplicate of the cu.* entry.
+    QString deviceName = portName.trimmed();
+    if (deviceName.isEmpty())
+        deviceName = QFileInfo(systemLocation.trimmed()).fileName();
+    if (deviceName.startsWith(QStringLiteral("tty."), Qt::CaseInsensitive)) {
+        const QString cuName = QStringLiteral("cu.") + deviceName.mid(4);
+        for (const QString& other : allPortNames) {
+            if (other.trimmed().compare(cuName, Qt::CaseInsensitive) == 0)
+                return true;
+        }
+    }
+#else
+    Q_UNUSED(allPortNames)
+#endif
+
+    return false;
+}
+
 QList<DeviceDescriptor> DeviceDiscovery::scanSerialPorts()
 {
     QList<DeviceDescriptor> devices;
 #if defined(SWP_HAS_SERIALPORT)
     const QList<QSerialPortInfo> ports = QSerialPortInfo::availablePorts();
+
+    // On macOS each UART appears once as cu.* and once as tty.*. Collect every
+    // reported name first so tty.* duplicates can be dropped before descriptors
+    // are built.
+    QStringList allPortNames;
+#if defined(Q_OS_MACOS)
+    allPortNames.reserve(ports.size() * 2);
+    for (const QSerialPortInfo& info : ports) {
+        const QString name = info.portName().trimmed();
+        if (!name.isEmpty())
+            allPortNames.append(name);
+        const QString location = info.systemLocation().trimmed();
+        if (!location.isEmpty())
+            allPortNames.append(QFileInfo(location).fileName());
+    }
+#endif
+
     QSet<QString> seenIds;
     devices.reserve(ports.size());
 
@@ -133,12 +193,15 @@ QList<DeviceDescriptor> DeviceDiscovery::scanSerialPorts()
         if (device.openPath.isEmpty())
             continue;
 
+        const QString description = info.description().trimmed();
+        if (shouldSkipSerialPort(device.portName, device.openPath, description, allPortNames))
+            continue;
+
         device.id = QStringLiteral("serial:") + device.openPath;
         if (seenIds.contains(device.id))
             continue;
         seenIds.insert(device.id);
 
-        const QString description = info.description().trimmed();
         if (!description.isEmpty())
             device.displayName = description;
         else if (!device.portName.isEmpty())

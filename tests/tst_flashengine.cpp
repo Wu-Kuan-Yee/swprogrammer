@@ -242,7 +242,7 @@ void TestFlashEngine::successfulRunEmitsOrderedSignals()
     QCOMPARE(events.last(), QStringLiteral("runningChanged"));
     QCOMPARE(events.at(events.size() - 2), QStringLiteral("finished"));
     const qsizetype finishedIndex = events.indexOf(QStringLiteral("finished"));
-    for (int i = finishedIndex + 1; i < events.size(); ++i)
+    for (qsizetype i = finishedIndex + 1; i < events.size(); ++i)
         QCOMPARE(events.at(i), QStringLiteral("runningChanged"));
     QCOMPARE(events.first(), QStringLiteral("started"));
 

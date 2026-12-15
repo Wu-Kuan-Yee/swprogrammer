@@ -12,6 +12,7 @@
 #include <QStringList>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QtCore/qtconfigmacros.h>
 
 #include <atomic>
 #include <cmath>
@@ -166,7 +167,7 @@ bool waitForProgressPhase(const QSignalSpy& spy, FlashPhase phase, int timeoutMs
     return false;
 }
 
-#if defined(Q_OS_UNIX) && !defined(Q_OS_WASM)
+#if QT_CONFIG(process) && defined(Q_OS_UNIX) && !defined(Q_OS_WASM) && !defined(Q_OS_IOS)
 QString shellQuote(const QString& value)
 {
     QString quoted = value;
@@ -232,6 +233,8 @@ private slots:
     void buildArgumentsToggles();
     void buildArgumentsPathQuoting();
     void buildArgumentsValidation();
+    void stlinkTransportMapping_data();
+    void stlinkTransportMapping();
     void flashMissingExecutableFails();
     void flashNonExecutablePathFails();
     void flashMissingFirmwareFileFails();
@@ -510,7 +513,9 @@ void TestOpenOcdBackend::buildArgumentsValidation()
         QVERIFY(error.contains(QStringLiteral("target")));
     }
     for (const QString& badTransport : {QString(), QStringLiteral("spi"), QStringLiteral("swd; reset"),
-                                        QStringLiteral("swd jtag"), QStringLiteral("jtag\n")}) {
+                                        QStringLiteral("swd jtag"), QStringLiteral("jtag\n"),
+                                        QStringLiteral("hla_swd"), QStringLiteral("hla_jtag"),
+                                        QStringLiteral("dapdirect_swd"), QStringLiteral("dapdirect_jtag")}) {
         FlashOptions options = makeOptions();
         options.transport = badTransport;
         QString error;
@@ -523,6 +528,78 @@ void TestOpenOcdBackend::buildArgumentsValidation()
     FlashOptions badOptions = makeOptions();
     badOptions.adapterConfig.clear();
     QVERIFY(OpenOcdBackend::buildArguments(badOptions, elf, nullptr).isEmpty());
+}
+
+void TestOpenOcdBackend::stlinkTransportMapping_data()
+{
+    QTest::addColumn<QString>("adapter");
+    QTest::addColumn<QString>("userTransport");
+    QTest::addColumn<QString>("expectedTransport");
+
+    // ST-LINK HLA configs: OpenOCD only accepts the hla_* transport names.
+    QTest::newRow("stlink swd") << QStringLiteral("interface/stlink.cfg") << QStringLiteral("swd") << QStringLiteral("hla_swd");
+    QTest::newRow("stlink jtag") << QStringLiteral("interface/stlink.cfg") << QStringLiteral("jtag") << QStringLiteral("hla_jtag");
+    QTest::newRow("stlink-v1 swd") << QStringLiteral("interface/stlink-v1.cfg") << QStringLiteral("swd") << QStringLiteral("hla_swd");
+    QTest::newRow("stlink-v1 jtag") << QStringLiteral("interface/stlink-v1.cfg") << QStringLiteral("jtag") << QStringLiteral("hla_jtag");
+    QTest::newRow("stlink-v2 swd") << QStringLiteral("interface/stlink-v2.cfg") << QStringLiteral("swd") << QStringLiteral("hla_swd");
+    QTest::newRow("stlink-v2 jtag") << QStringLiteral("interface/stlink-v2.cfg") << QStringLiteral("jtag") << QStringLiteral("hla_jtag");
+    QTest::newRow("stlink-v2-1 swd") << QStringLiteral("interface/stlink-v2-1.cfg") << QStringLiteral("swd") << QStringLiteral("hla_swd");
+    QTest::newRow("stlink-v2-1 jtag") << QStringLiteral("interface/stlink-v2-1.cfg") << QStringLiteral("jtag") << QStringLiteral("hla_jtag");
+    QTest::newRow("stlink uppercase") << QStringLiteral("interface/STLINK-V2.CFG") << QStringLiteral("swd") << QStringLiteral("hla_swd");
+    QTest::newRow("stlink absolute path") << QStringLiteral("/opt/openocd/scripts/interface/stlink.cfg") << QStringLiteral("jtag") << QStringLiteral("hla_jtag");
+    QTest::newRow("stlink windows path") << QStringLiteral("C:/OpenOCD/scripts/interface/stlink-v2.cfg") << QStringLiteral("swd") << QStringLiteral("hla_swd");
+    QTest::newRow("stlink backslash path") << QStringLiteral("interface\\stlink.cfg") << QStringLiteral("jtag") << QStringLiteral("hla_jtag");
+
+    // ST-LINK DAP direct config: dapdirect_* transport names.
+    QTest::newRow("stlink-dap swd") << QStringLiteral("interface/stlink-dap.cfg") << QStringLiteral("swd") << QStringLiteral("dapdirect_swd");
+    QTest::newRow("stlink-dap jtag") << QStringLiteral("interface/stlink-dap.cfg") << QStringLiteral("jtag") << QStringLiteral("dapdirect_jtag");
+    QTest::newRow("stlink-dap absolute") << QStringLiteral("/opt/openocd/scripts/interface/stlink-dap.cfg") << QStringLiteral("swd") << QStringLiteral("dapdirect_swd");
+
+    // All other adapter configs keep the standard transport names.
+    QTest::newRow("cmsis-dap swd") << QStringLiteral("interface/cmsis-dap.cfg") << QStringLiteral("swd") << QStringLiteral("swd");
+    QTest::newRow("cmsis-dap jtag") << QStringLiteral("interface/cmsis-dap.cfg") << QStringLiteral("jtag") << QStringLiteral("jtag");
+    QTest::newRow("ftdi swd") << QStringLiteral("interface/ftdi/ft2232h.cfg") << QStringLiteral("swd") << QStringLiteral("swd");
+    QTest::newRow("ftdi jtag") << QStringLiteral("interface/ftdi/ft2232h.cfg") << QStringLiteral("jtag") << QStringLiteral("jtag");
+    QTest::newRow("jlink swd") << QStringLiteral("interface/jlink.cfg") << QStringLiteral("swd") << QStringLiteral("swd");
+    QTest::newRow("similar name unchanged") << QStringLiteral("interface/my-stlink.cfg") << QStringLiteral("swd") << QStringLiteral("swd");
+    QTest::newRow("suffix name unchanged") << QStringLiteral("interface/stlink.cfg.bak") << QStringLiteral("swd") << QStringLiteral("swd");
+    QTest::newRow("other basename unchanged") << QStringLiteral("interface/stlink-dap.cfg.old") << QStringLiteral("jtag") << QStringLiteral("jtag");
+}
+
+void TestOpenOcdBackend::stlinkTransportMapping()
+{
+    QFETCH(QString, adapter);
+    QFETCH(QString, userTransport);
+    QFETCH(QString, expectedTransport);
+
+    FlashOptions options = makeOptions();
+    options.adapterConfig = adapter;
+    options.transport = userTransport;
+    const FirmwareImage elf = makeImage(FirmwareFormat::Elf, QStringLiteral("/tmp/fw/app.elf"));
+
+    QString error;
+    const QStringList args = OpenOcdBackend::buildArguments(options, elf, &error);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QCOMPARE(args.size(), 8);
+    QCOMPARE(args.at(0), QStringLiteral("-f"));
+    QCOMPARE(args.at(1), adapter);
+    QCOMPARE(args.at(2), QStringLiteral("-c"));
+    QCOMPARE(args.at(3), QStringLiteral("transport select ") + expectedTransport);
+    QCOMPARE(args.at(4), QStringLiteral("-f"));
+    QCOMPARE(args.at(5), QStringLiteral("target/stm32f4x.cfg"));
+    QCOMPARE(args.at(6), QStringLiteral("-c"));
+    QCOMPARE(args.at(7), QStringLiteral("program /tmp/fw/app.elf verify reset exit"));
+
+    // The user-facing option stays strictly swd/jtag: mapped transport names
+    // are never accepted as input, even with a matching ST-LINK adapter.
+    if (expectedTransport != QStringLiteral("swd") && expectedTransport != QStringLiteral("jtag")) {
+        FlashOptions strict = makeOptions();
+        strict.adapterConfig = QStringLiteral("interface/stlink.cfg");
+        strict.transport = expectedTransport;
+        QString strictError;
+        QVERIFY(OpenOcdBackend::buildArguments(strict, elf, &strictError).isEmpty());
+        QVERIFY(!strictError.isEmpty());
+    }
 }
 
 void TestOpenOcdBackend::flashMissingExecutableFails()
@@ -670,7 +747,7 @@ void TestOpenOcdBackend::flashPreCancelled()
 
 void TestOpenOcdBackend::fakeOpenOcdSuccess()
 {
-#if defined(Q_OS_UNIX) && !defined(Q_OS_WASM)
+#if QT_CONFIG(process) && defined(Q_OS_UNIX) && !defined(Q_OS_WASM) && !defined(Q_OS_IOS)
     QTemporaryDir root;
     QVERIFY(root.isValid());
     const QString firmwarePath = QDir(root.path()).filePath(QStringLiteral("firmware.elf"));
@@ -811,7 +888,7 @@ void TestOpenOcdBackend::fakeOpenOcdSuccess()
 
 void TestOpenOcdBackend::fakeOpenOcdWithoutVerifyAndReset()
 {
-#if defined(Q_OS_UNIX) && !defined(Q_OS_WASM)
+#if QT_CONFIG(process) && defined(Q_OS_UNIX) && !defined(Q_OS_WASM) && !defined(Q_OS_IOS)
     QTemporaryDir root;
     QVERIFY(root.isValid());
     const QString firmwarePath = QDir(root.path()).filePath(QStringLiteral("firmware.hex"));
@@ -883,7 +960,7 @@ void TestOpenOcdBackend::fakeOpenOcdWithoutVerifyAndReset()
 
 void TestOpenOcdBackend::fakeOpenOcdReportsFailure()
 {
-#if defined(Q_OS_UNIX) && !defined(Q_OS_WASM)
+#if QT_CONFIG(process) && defined(Q_OS_UNIX) && !defined(Q_OS_WASM) && !defined(Q_OS_IOS)
     QTemporaryDir root;
     QVERIFY(root.isValid());
     const QString firmwarePath = QDir(root.path()).filePath(QStringLiteral("firmware.elf"));
@@ -934,7 +1011,7 @@ void TestOpenOcdBackend::fakeOpenOcdReportsFailure()
 
 void TestOpenOcdBackend::fakeOpenOcdBannerOnlyFailure()
 {
-#if defined(Q_OS_UNIX) && !defined(Q_OS_WASM)
+#if QT_CONFIG(process) && defined(Q_OS_UNIX) && !defined(Q_OS_WASM) && !defined(Q_OS_IOS)
     QTemporaryDir root;
     QVERIFY(root.isValid());
     const QString firmwarePath = QDir(root.path()).filePath(QStringLiteral("firmware.elf"));
@@ -973,7 +1050,7 @@ void TestOpenOcdBackend::fakeOpenOcdBannerOnlyFailure()
 
 void TestOpenOcdBackend::fakeOpenOcdErrorWithZeroExitIsFailure()
 {
-#if defined(Q_OS_UNIX) && !defined(Q_OS_WASM)
+#if QT_CONFIG(process) && defined(Q_OS_UNIX) && !defined(Q_OS_WASM) && !defined(Q_OS_IOS)
     QTemporaryDir root;
     QVERIFY(root.isValid());
     const QString firmwarePath = QDir(root.path()).filePath(QStringLiteral("firmware.elf"));
@@ -1008,7 +1085,7 @@ void TestOpenOcdBackend::fakeOpenOcdErrorWithZeroExitIsFailure()
 
 void TestOpenOcdBackend::fakeOpenOcdCancelViaEngine()
 {
-#if defined(Q_OS_UNIX) && !defined(Q_OS_WASM)
+#if QT_CONFIG(process) && defined(Q_OS_UNIX) && !defined(Q_OS_WASM) && !defined(Q_OS_IOS)
     QTemporaryDir root;
     QVERIFY(root.isValid());
     const QString firmwarePath = QDir(root.path()).filePath(QStringLiteral("firmware.elf"));
