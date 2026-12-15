@@ -1554,7 +1554,7 @@
     </message>
     <message>
         <source>Flash</source>
-        <translation>Προγραμματισμός</translation>
+        <translation>Φλασάρισμα</translation>
     </message>
     <message>
         <source>Choose a target and a firmware image, then write the image to the device.</source>
@@ -2323,7 +2323,7 @@
         <extracomment>Navigation item and page title for writing firmware to a target (verb)
 ----------
 Page title shown in the compact top bar</extracomment>
-        <translation>Προγραμματισμός</translation>
+        <translation>Φλασάρισμα</translation>
     </message>
     <message>
         <source>Devices</source>
