@@ -669,7 +669,7 @@ Gradle 9.5.1.
 | Desktop install rules | **Verified (macOS layout)** | `cmake --install --prefix <tmp>` produced `swprogrammer.app` with `Info.plist`, `appicon.icns`, docs, LICENSE, examples; `LSMinimumSystemVersion`, bundle ID, category and icon keys correct |
 | CPack TGZ / ZIP | **Verified (macOS)** | `cpack -G TGZ` / `-G ZIP` produced `SWProgrammer-0.1.0-macOS-arm64.{tar.gz,zip}`; contents have no build-host paths |
 | CPack DragNDrop / DMG | **Not verified** | `hdiutil create` was denied in the sandboxed verification session (no disk-image creation allowed). The DMG path is implemented in `package-macos.sh` and targeted by CI; verify on a normal macOS session |
-| macdeployqt deployment + codesign + ZIP | **Verified (macOS)** | `scripts/package-macos.sh --no-dmg` deployed Qt frameworks/QML, staged docs, signed and verified the bundle (`codesign --verify --deep --strict`), found no build-host paths in the main executable, produced a 50 MB ZIP + SHA256SUMS. The staged bundle launched and stayed running for 6 s with the Cocoa platform plugin. `macdeployqt` logged 66 rpath errors for unused optional addons from the Homebrew Qt (see caveat below) |
+| macdeployqt deployment + codesign + ZIP | **Verified (macOS)** | `scripts/package-macos.sh --no-dmg` deployed Qt frameworks/QML, staged docs, signed and verified the bundle (`codesign --verify --deep --strict`), found no build-host paths in the main executable, produced a 58 MB ZIP + SHA256SUMS. The staged bundle launched and stayed running for 6 s with the Cocoa platform plugin. `macdeployqt` logged 66 rpath errors for unused optional addons from the Homebrew Qt (see caveat below) |
 | Desktop build script + test suite (macOS, Qt 6.12.1) | **Verified** | `scripts/build-desktop.sh --build-type Release --tests` passed; 13/13 tests passed; bundle built |
 | Android release APK (Qt 6.12.1, arm64-v8a, unsigned) | **Verified** | Both the direct CMake command and `scripts/build-android.sh --release` succeeded; 69.8 MB (66.6 MiB) release APK with 31 embedded translation catalogs (68.7 MB before translations), package `io.swprogrammer.app`, no platform permissions, arm64-v8a, minSdk 28 / targetSdk 37 / compileSdk 36. An installable test copy was signed with a throwaway local key (APK Signature Scheme v3 verified; SHA-256 `50340b970cd1d5796c56443575bcb2ee2075362bbf5dc4d9d4e1cad19c404da9`); unsigned release SHA-256 `a7929091964caf6f3dd1563407e61a3f04731a4c69ea2a9f7d45772d1cd95e1f`. See [Android](#android) |
 | Android debug APK / signed APK / AAB / multi-ABI | **Not verified** | Script and Qt properties support them; signing requires a keystore |
@@ -681,7 +681,7 @@ Gradle 9.5.1.
 
 The final local verification run collected its artifacts in `dist/final/`
 (ignored by Git): the unsigned and locally test-signed Android APKs,
-`SWProgrammer-0.1.0-macOS-arm64.zip` (about 50 MB), and `SHA256SUMS`. The
+`SWProgrammer-0.1.0-macOS-arm64.zip` (about 58 MB), and `SHA256SUMS`. The
 packaging scripts themselves default to `dist/android/` and `dist/macos/`.
 | Translation/icon/example generators | **Verified by their owners** | `scripts/check-translations.py`, `generate-icons.py --check`, `generate-examples.py --check` run in CI |
 | Platform branch static checks | **Verified (configure only)** | Each `SWPPlatform.cmake` branch (Android, HarmonyOS, iOS, WebAssembly, Windows, Linux) configured with a fake target and emitted the expected target properties; `SWPInstall.cmake`'s Linux branch generated desktop/AppStream/icon install rules and `TGZ;DEB` CPack settings |
