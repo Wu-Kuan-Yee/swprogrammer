@@ -53,6 +53,9 @@ public:
     };
     Q_ENUM(Role)
 
+    // Newest entries are kept first and the store never exceeds this count.
+    static constexpr int kMaxEntries = 200;
+
     explicit HistoryStore(const QString& storagePath = {}, QObject* parent = nullptr);
     ~HistoryStore() override;
 

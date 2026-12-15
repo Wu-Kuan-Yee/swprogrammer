@@ -2,11 +2,7 @@
 #include "app/logmodel.h"
 
 #include <QDateTime>
-#include <QTime>
-
-namespace {
-constexpr int kMaxLogEntries = 5000;
-}
+#include <QStringList>
 
 LogModel::LogModel(QObject* parent)
     : QAbstractListModel(parent)
@@ -53,7 +49,7 @@ int LogModel::count() const
 
 void LogModel::append(const swp::LogEntry& entry)
 {
-    if (m_items.size() >= kMaxLogEntries) {
+    if (m_items.size() >= kMaxEntries) {
         beginRemoveRows(QModelIndex(), 0, 0);
         m_items.removeFirst();
         endRemoveRows();
@@ -62,7 +58,7 @@ void LogModel::append(const swp::LogEntry& entry)
     const Item item{
         swp::logLevelKey(entry.level),
         entry.message,
-        QTime::fromMSecsSinceStartOfDay(static_cast<int>(ms % 86400000)).toString(QStringLiteral("HH:mm:ss")),
+        QDateTime::fromMSecsSinceEpoch(ms).toLocalTime().toString(QStringLiteral("HH:mm:ss")),
     };
     beginInsertRows(QModelIndex(), static_cast<int>(m_items.size()), static_cast<int>(m_items.size()));
     m_items.append(item);
@@ -88,4 +84,3 @@ QString LogModel::toPlainText() const
         lines.append(QStringLiteral("%1  %2").arg(item.timeText, item.message));
     return lines.join(QLatin1Char('\n'));
 }
-

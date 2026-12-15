@@ -20,6 +20,9 @@ public:
     };
     Q_ENUM(Role)
 
+    // Oldest entries are dropped once the cap is reached.
+    static constexpr int kMaxEntries = 5000;
+
     explicit LogModel(QObject* parent = nullptr);
 
     int rowCount(const QModelIndex& parent = QModelIndex()) const override;

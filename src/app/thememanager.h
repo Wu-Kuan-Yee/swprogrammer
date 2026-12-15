@@ -183,7 +183,6 @@ signals:
 private:
     void refreshPalette();
     void applySystemColorScheme();
-    void persist(const QString& key, const QVariant& value);
 
     class Private;
     Private* d;

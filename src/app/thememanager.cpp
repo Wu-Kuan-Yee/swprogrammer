@@ -3,9 +3,9 @@
 
 #include "app/settings.h"
 
+#include <QCoreApplication>
 #include <QFontDatabase>
 #include <QGuiApplication>
-#include <QStringList>
 #include <QStyleHints>
 
 #include <algorithm>
@@ -27,15 +27,19 @@ struct AccentColors {
     QColor darkText;
 };
 
+// Accent fills and their hover/pressed states keep at least 4.5:1 contrast
+// against the white onAccent label in both modes. Light mode darkens on
+// hover/press; dark mode uses darker accent steps so button labels stay
+// legible instead of fading into the light label.
 const std::array<AccentColors, 4> kAccents = {{
     {"blue", QColor("#1F5FEB"), QColor("#1A53D6"), QColor("#1646B8"), QColor("#E8F0FF"), QColor("#1A53D6"),
-     QColor("#2F6FE4"), QColor("#3F80F5"), QColor("#245BC4"), QColor("#1A2B45"), QColor("#82B1FF")},
+     QColor("#2F6FE4"), QColor("#2A65D6"), QColor("#2458BF"), QColor("#1A2B45"), QColor("#82B1FF")},
     {"teal", QColor("#0F7B78"), QColor("#0C6966"), QColor("#0A5856"), QColor("#E2F4F2"), QColor("#0C6966"),
-     QColor("#0E7F7C"), QColor("#129591"), QColor("#0B6B69"), QColor("#113331"), QColor("#5CD6D1")},
+     QColor("#0E7F7C"), QColor("#0C716E"), QColor("#0A6260"), QColor("#113331"), QColor("#5CD6D1")},
     {"indigo", QColor("#4A4FD8"), QColor("#3F44C4"), QColor("#3539AB"), QColor("#ECEDFC"), QColor("#3F44C4"),
-     QColor("#4B50D6"), QColor("#5C61E8"), QColor("#3E42B8"), QColor("#212345"), QColor("#A8ACFF")},
+     QColor("#4B50D6"), QColor("#4146C8"), QColor("#383DAF"), QColor("#212345"), QColor("#A8ACFF")},
     {"amber", QColor("#A85B00"), QColor("#8F4D00"), QColor("#774000"), QColor("#FFF2DF"), QColor("#8F4D00"),
-     QColor("#A35A05"), QColor("#B96A0F"), QColor("#864900"), QColor("#352613"), QColor("#F2B45C")},
+     QColor("#A35A05"), QColor("#8F4E04"), QColor("#7C4303"), QColor("#352613"), QColor("#F2B45C")},
 }};
 
 struct Palette {
@@ -113,7 +117,7 @@ Palette makePalette(bool dark, const QString& accentName)
         p.surface = QColor("#FFFFFF");
         p.surfaceAlt = QColor("#EEF2F6");
         p.surfaceHover = QColor("#F1F4F8");
-        p.surfaceActive = QColor("#E8EEF5");
+        p.surfaceActive = QColor("#E9EEF5");
         p.border = QColor("#DCE3EB");
         p.borderStrong = QColor("#C5CFDB");
         p.textPrimary = QColor("#17212C");
@@ -126,7 +130,7 @@ Palette makePalette(bool dark, const QString& accentName)
         p.accentSoft = accent->lightSoft;
         p.accentText = accent->lightText;
         p.success = QColor("#157F46");
-        p.successSoft = QColor("#E5F5EC");
+        p.successSoft = QColor("#E8F6EE");
         p.warning = QColor("#9A5B06");
         p.warningSoft = QColor("#FFF1DB");
         p.danger = QColor("#C2352B");
@@ -141,7 +145,19 @@ Palette makePalette(bool dark, const QString& accentName)
     return p;
 }
 
-constexpr std::array<const char*, 4> kAccentIds = {"blue", "teal", "indigo", "amber"};
+// Qt style hints require a QGuiApplication; unit tests and headless tools may
+// construct the theme without one, in which case the defaults stay usable.
+QStyleHints* guiStyleHints()
+{
+    if (!qobject_cast<QGuiApplication*>(QCoreApplication::instance()))
+        return nullptr;
+    return QGuiApplication::styleHints();
+}
+
+bool readSystemDark(QStyleHints* hints)
+{
+    return hints && hints->colorScheme() == Qt::ColorScheme::Dark;
+}
 
 } // namespace
 
@@ -164,39 +180,63 @@ ThemeManager::ThemeManager(Settings* settings, QObject* parent)
     , d(new Private)
 {
     d->settings = settings;
-    d->monoFontFamily = QFontDatabase::systemFont(QFontDatabase::FixedFont).family();
+
+    if (settings) {
+        d->mode = settings->appearanceMode();
+        d->accentName = settings->appearanceAccent();
+        d->density = settings->appearanceDensity();
+        d->textSize = settings->appearanceTextSize();
+        d->reduceMotion = settings->appearanceReduceMotion();
+    }
+    // Defensive re-validation: Settings already falls back on corrupt values,
+    // but ThemeManager must stay coherent even when constructed without one.
+    if (!Settings::appearanceModes().contains(d->mode))
+        d->mode = QStringLiteral("auto");
+    if (!Settings::appearanceAccents().contains(d->accentName))
+        d->accentName = QStringLiteral("blue");
+    if (!Settings::appearanceDensities().contains(d->density))
+        d->density = QStringLiteral("comfortable");
+    if (!Settings::appearanceTextSizes().contains(d->textSize))
+        d->textSize = QStringLiteral("normal");
+
+    if (settings) {
+        // Write validated values back: Settings only persists when the stored
+        // entry differs, so this repairs corrupt/unknown values while leaving
+        // already-valid entries untouched.
+        settings->setAppearanceMode(d->mode);
+        settings->setAppearanceAccent(d->accentName);
+        settings->setAppearanceDensity(d->density);
+        settings->setAppearanceTextSize(d->textSize);
+        settings->setAppearanceReduceMotion(d->reduceMotion);
+    }
+
+    if (qobject_cast<QGuiApplication*>(QCoreApplication::instance())) {
+        d->monoFontFamily = QFontDatabase::systemFont(QFontDatabase::FixedFont).family();
+    }
     if (d->monoFontFamily.isEmpty())
         d->monoFontFamily = QStringLiteral("monospace");
 
-    if (settings) {
-        d->mode = settings->value(QStringLiteral("appearance/mode"), QStringLiteral("auto")).toString();
-        d->accentName = settings->value(QStringLiteral("appearance/accent"), QStringLiteral("blue")).toString();
-        d->density = settings->value(QStringLiteral("appearance/density"), QStringLiteral("comfortable")).toString();
-        d->textSize = settings->value(QStringLiteral("appearance/textSize"), QStringLiteral("normal")).toString();
-        d->reduceMotion = settings->value(QStringLiteral("appearance/reduceMotion"), false).toBool();
-    }
-    const bool accentValid = std::any_of(kAccentIds.begin(), kAccentIds.end(), [this](const char* id) {
-        return d->accentName == QLatin1String(id);
-    });
-    if (!accentValid) {
-        d->accentName = QStringLiteral("blue");
-    }
-    if (!QStringList{QStringLiteral("auto"), QStringLiteral("light"), QStringLiteral("dark")}.contains(d->mode))
-        d->mode = QStringLiteral("auto");
-    if (!QStringList{QStringLiteral("comfortable"), QStringLiteral("compact")}.contains(d->density))
-        d->density = QStringLiteral("comfortable");
-    if (!QStringList{QStringLiteral("normal"), QStringLiteral("large")}.contains(d->textSize))
-        d->textSize = QStringLiteral("normal");
-
-    if (QGuiApplication::styleHints()) {
-        d->systemDark = QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark;
-        connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this](Qt::ColorScheme) {
-            if (!d->applyingSystemScheme)
-                refreshPalette();
+    QStyleHints* hints = guiStyleHints();
+    d->systemDark = readSystemDark(hints);
+    if (hints) {
+        connect(hints, &QStyleHints::colorSchemeChanged, this, [this](Qt::ColorScheme scheme) {
+            // Ignore echo signals caused by our own setColorScheme()/unset.
+            if (d->applyingSystemScheme || d->mode != QStringLiteral("auto"))
+                return;
+            // An unknown scheme carries no information; keep the last state.
+            if (scheme == Qt::ColorScheme::Unknown)
+                return;
+            const bool dark = scheme == Qt::ColorScheme::Dark;
+            if (dark == d->systemDark)
+                return;
+            d->systemDark = dark;
+            d->palette = makePalette(isDark(), d->accentName);
+            emit paletteChanged();
         });
     }
+
     applySystemColorScheme();
-    refreshPalette();
+    d->palette = makePalette(isDark(), d->accentName);
 }
 
 ThemeManager::~ThemeManager()
@@ -206,52 +246,62 @@ ThemeManager::~ThemeManager()
 
 void ThemeManager::refreshPalette()
 {
-    if (QGuiApplication::styleHints()) {
-        const Qt::ColorScheme scheme = QGuiApplication::styleHints()->colorScheme();
-        d->systemDark = scheme != Qt::ColorScheme::Light;
+    if (d->mode == QStringLiteral("auto")) {
+        QStyleHints* hints = guiStyleHints();
+        if (hints) {
+            const Qt::ColorScheme scheme = hints->colorScheme();
+            if (scheme != Qt::ColorScheme::Unknown)
+                d->systemDark = scheme == Qt::ColorScheme::Dark;
+        }
     }
-    applySystemColorScheme();
     d->palette = makePalette(isDark(), d->accentName);
     emit paletteChanged();
-    emit metricsChanged();
 }
 
 void ThemeManager::applySystemColorScheme()
 {
-    if (!QGuiApplication::styleHints())
+    QStyleHints* hints = guiStyleHints();
+    if (!hints)
         return;
     d->applyingSystemScheme = true;
     if (d->mode == QStringLiteral("light"))
-        QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
+        hints->setColorScheme(Qt::ColorScheme::Light);
     else if (d->mode == QStringLiteral("dark"))
-        QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+        hints->setColorScheme(Qt::ColorScheme::Dark);
     else
-        QGuiApplication::styleHints()->unsetColorScheme();
+        hints->unsetColorScheme();
     d->applyingSystemScheme = false;
-}
-
-void ThemeManager::persist(const QString& key, const QVariant& value)
-{
-    if (d->settings)
-        d->settings->setValue(QStringLiteral("appearance/") + key, value);
 }
 
 QString ThemeManager::mode() const { return d->mode; }
 
 void ThemeManager::setMode(const QString& value)
 {
-    if (!QStringList{QStringLiteral("auto"), QStringLiteral("light"), QStringLiteral("dark")}.contains(value)
-        || value == d->mode)
+    if (!Settings::appearanceModes().contains(value) || value == d->mode)
         return;
     d->mode = value;
-    persist(QStringLiteral("mode"), value);
+    if (d->settings)
+        d->settings->setAppearanceMode(value);
     applySystemColorScheme();
+    if (value == QStringLiteral("auto")) {
+        // After dropping the override, the style hints report the real system
+        // scheme; remember it so later manual switches can restore Auto.
+        QStyleHints* hints = guiStyleHints();
+        if (hints) {
+            const Qt::ColorScheme scheme = hints->colorScheme();
+            if (scheme != Qt::ColorScheme::Unknown)
+                d->systemDark = scheme == Qt::ColorScheme::Dark;
+        }
+    }
     d->palette = makePalette(isDark(), d->accentName);
     emit appearanceChanged();
     emit paletteChanged();
 }
 
-QString ThemeManager::effectiveMode() const { return isDark() ? QStringLiteral("dark") : QStringLiteral("light"); }
+QString ThemeManager::effectiveMode() const
+{
+    return isDark() ? QStringLiteral("dark") : QStringLiteral("light");
+}
 
 bool ThemeManager::isDark() const
 {
@@ -259,13 +309,6 @@ bool ThemeManager::isDark() const
         return true;
     if (d->mode == QStringLiteral("light"))
         return false;
-    if (QGuiApplication::styleHints()) {
-        const Qt::ColorScheme scheme = QGuiApplication::styleHints()->colorScheme();
-        if (scheme == Qt::ColorScheme::Dark)
-            return true;
-        if (scheme == Qt::ColorScheme::Light)
-            return false;
-    }
     return d->systemDark;
 }
 
@@ -273,13 +316,11 @@ QString ThemeManager::accentName() const { return d->accentName; }
 
 void ThemeManager::setAccentName(const QString& value)
 {
-    const bool valid = std::any_of(kAccentIds.begin(), kAccentIds.end(), [&](const char* id) {
-        return value == QLatin1String(id);
-    });
-    if (!valid || value == d->accentName)
+    if (!Settings::appearanceAccents().contains(value) || value == d->accentName)
         return;
     d->accentName = value;
-    persist(QStringLiteral("accent"), value);
+    if (d->settings)
+        d->settings->setAppearanceAccent(value);
     d->palette = makePalette(isDark(), d->accentName);
     emit appearanceChanged();
     emit paletteChanged();
@@ -302,10 +343,11 @@ QString ThemeManager::density() const { return d->density; }
 
 void ThemeManager::setDensity(const QString& value)
 {
-    if (!QStringList{QStringLiteral("comfortable"), QStringLiteral("compact")}.contains(value) || value == d->density)
+    if (!Settings::appearanceDensities().contains(value) || value == d->density)
         return;
     d->density = value;
-    persist(QStringLiteral("density"), value);
+    if (d->settings)
+        d->settings->setAppearanceDensity(value);
     emit appearanceChanged();
     emit metricsChanged();
 }
@@ -314,10 +356,11 @@ QString ThemeManager::textSize() const { return d->textSize; }
 
 void ThemeManager::setTextSize(const QString& value)
 {
-    if (!QStringList{QStringLiteral("normal"), QStringLiteral("large")}.contains(value) || value == d->textSize)
+    if (!Settings::appearanceTextSizes().contains(value) || value == d->textSize)
         return;
     d->textSize = value;
-    persist(QStringLiteral("textSize"), value);
+    if (d->settings)
+        d->settings->setAppearanceTextSize(value);
     emit appearanceChanged();
     emit metricsChanged();
 }
@@ -329,7 +372,8 @@ void ThemeManager::setReduceMotion(bool value)
     if (value == d->reduceMotion)
         return;
     d->reduceMotion = value;
-    persist(QStringLiteral("reduceMotion"), value);
+    if (d->settings)
+        d->settings->setAppearanceReduceMotion(value);
     emit appearanceChanged();
     emit metricsChanged();
 }
@@ -407,13 +451,21 @@ void ThemeManager::resetDefaults()
     d->textSize = QStringLiteral("normal");
     d->reduceMotion = false;
     if (d->settings) {
-        d->settings->remove(QStringLiteral("appearance/mode"));
-        d->settings->remove(QStringLiteral("appearance/accent"));
-        d->settings->remove(QStringLiteral("appearance/density"));
-        d->settings->remove(QStringLiteral("appearance/textSize"));
-        d->settings->remove(QStringLiteral("appearance/reduceMotion"));
+        d->settings->remove(QString::fromLatin1(SettingsKeys::AppearanceMode));
+        d->settings->remove(QString::fromLatin1(SettingsKeys::AppearanceAccent));
+        d->settings->remove(QString::fromLatin1(SettingsKeys::AppearanceDensity));
+        d->settings->remove(QString::fromLatin1(SettingsKeys::AppearanceTextSize));
+        d->settings->remove(QString::fromLatin1(SettingsKeys::AppearanceReduceMotion));
     }
     applySystemColorScheme();
+    if (d->mode == QStringLiteral("auto")) {
+        QStyleHints* hints = guiStyleHints();
+        if (hints) {
+            const Qt::ColorScheme scheme = hints->colorScheme();
+            if (scheme != Qt::ColorScheme::Unknown)
+                d->systemDark = scheme == Qt::ColorScheme::Dark;
+        }
+    }
     d->palette = makePalette(isDark(), d->accentName);
     emit appearanceChanged();
     emit paletteChanged();
