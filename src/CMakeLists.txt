@@ -80,6 +80,9 @@ endforeach()
 if(NOT SWP_QML_FILES)
     message(FATAL_ERROR "No QML files found under src/qml")
 endif()
+# Expose the QML source list to the tests subdirectory so UI tests can build
+# the same module under their own URI.
+set(SWP_QML_FILES "${SWP_QML_FILES}" PARENT_SCOPE)
 
 qt_add_executable(swprogrammer MANUAL_FINALIZATION
     main.cpp
