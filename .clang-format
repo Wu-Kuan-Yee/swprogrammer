@@ -1,0 +1,27 @@
+# SWProgrammer C++ formatting. C++20, Allman braces, 4-space indentation,
+# Qt-style pointer alignment. QML follows the same 4-space indentation but is
+# formatted by hand.
+BasedOnStyle: WebKit
+Language: Cpp
+Standard: c++20
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 110
+AccessModifierOffset: -4
+AlignAfterOpenBracket: Align
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AlwaysBreakTemplateDeclarations: Yes
+BreakBeforeBraces: Allman
+BreakConstructorInitializers: BeforeComma
+ConstructorInitializerIndentWidth: 4
+ContinuationIndentWidth: 4
+DerivePointerAlignment: false
+PointerAlignment: Left
+SortIncludes: CaseSensitive
+SpaceBeforeCpp11BracedList: true
+SpacesBeforeTrailingComments: 1
+IncludeBlocks: Preserve
+
