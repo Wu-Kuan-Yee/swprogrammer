@@ -186,8 +186,11 @@ The test suite uses Qt Test and requires no physical hardware:
 - application controller flows, settings/theme persistence, history, language
   switching, and translations;
 - synthetic example firmware integrity checks.
+- UI shell tests that load `Main.qml` in a real `QQuickWindow` and verify
+  wheel scrolling on the Flash, Devices, Settings, and History pages, compact
+  layouts, and both scrolling dialogs.
 
-The current release passes **13/13 test suites (610 test cases, 1
+The current release passes **14/14 test suites (619 test cases, 1
 environment-dependent skip)** in both Debug and Release builds. The 31
 translation catalogs are 100% complete and compile cleanly. Screenshots are
 generated from the final Release build with the capture harness.

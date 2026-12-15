@@ -132,7 +132,9 @@ docs/            Architecture, design, backend, packaging, platform, and i18n do
 ### Tests
 
 Tests are Qt Test executables named `tests/tst_*.cpp` and discovered
-automatically (re-run CMake if you add a new file). Use:
+automatically (re-run CMake if you add a new file). `tests/tst_ui_*.cpp` files
+load the real `Main.qml` module in a `QQuickWindow` and are built with Qt Quick
+and the QML module (see `tests/CMakeLists.txt`). Use:
 
 - `QSignalSpy`/`QTRY_VERIFY_WITH_TIMEOUT` for asynchronous controller and engine
   behavior; never sleep on the GUI thread in a loop.
@@ -156,6 +158,12 @@ Coverage expectations:
 - App layer: firmware loading async, target/protocol selection, capabilities,
   validation messages, raw address parsing, simulator success/cancel/history
   persistence, language switching, settings persistence, reset defaults.
+- UI shell: vertical wheel scrolling on the Flash, Devices, Settings, and
+  History pages at desktop and compact sizes, scrollbar visibility, and
+  scrolling inside the shortcuts and history-detail dialogs. Qt Quick
+  `ScrollView` derives its scrollable `contentHeight` from the content item's
+  `implicitHeight`; page content roots must therefore set `implicitHeight`, not
+  only `height`.
 
 ## Visual review and screenshots
 

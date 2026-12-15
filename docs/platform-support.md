@@ -78,7 +78,7 @@ Xcode 27.2; plus a locally installed Qt 6.12.1 `android_arm64_v8a` kit, NDK
 | Item | Result |
 | --- | --- |
 | Desktop configure + build (macOS arm64, Qt 6.12.1) | Passed; packaging hooks no longer introduce linker warnings (deployment target auto-detected as 27.0 because Homebrew's qtdeclarative/qtserialport are built for the host macOS; official Qt 6.12 yields 14.4) |
-| Desktop test suite (`scripts/build-desktop.sh --tests`) | Passed; 13/13 Qt Test binaries passed in Release |
+| Desktop test suite (`scripts/build-desktop.sh --tests`) | Passed; 14/14 Qt Test binaries passed in Release |
 | Desktop install (`cmake --install --prefix <tmp>`) | Passed; `swprogrammer.app` contains `Info.plist` (bundle ID `io.swprogrammer.app`, category, icon, `LSMinimumSystemVersion`), `appicon.icns`, docs, LICENSE and example firmware |
 | CPack `TGZ` and `ZIP`, `DragNDrop` | `TGZ` and `ZIP` produced correctly and contain no build-host paths. `DragNDrop` failed because `hdiutil` is not permitted to create disk images in the sandboxed session; the DMG path is implemented and CI-targeted but unverified |
 | `scripts/package-macos.sh --no-dmg` | Passed end-to-end: build → `macdeployqt` → stage/docs → ad-hoc codesign → `codesign --verify --deep --strict` → no build-host library paths in the main executable → ZIP + SHA256SUMS. The staged bundle launched and stayed running for 6 s with the Cocoa platform plugin |

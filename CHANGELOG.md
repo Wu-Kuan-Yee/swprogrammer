@@ -41,6 +41,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - Synthetic example firmware images and an offscreen screenshot capture tool
   for visual review.
 
+### Fixed
+
+- Vertical wheel/trackpad scrolling on the Flash, Devices, and Settings pages
+  now works; their scroll views previously reported no scrollable height.
+  Added UI shell wheel-scroll regression tests for pages and dialogs.
+
 ### Known limitations
 
 - Serial bootloader support depends on Qt SerialPort, which is not available
@@ -54,4 +60,3 @@ project adheres to [Semantic Versioning](https://semver.org/).
   applications.
 - OpenOCD configuration is passed through adapter and target config names;
   probe enumeration and advanced scripts are left to OpenOCD.
-
