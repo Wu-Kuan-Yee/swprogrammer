@@ -1,0 +1,37 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{c,cc,cpp,cxx,h,hh,hpp}]
+indent_size = 4
+
+[*.{qml,js,mjs,py}]
+indent_size = 4
+
+[*.{cmake,pro,pri}]
+indent_size = 4
+
+[CMakeLists.txt]
+indent_size = 4
+
+[*.{json,json5,yml,yaml,xml,ts,plist,storyboard,pro}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+[*.{ps1,sln,vcxproj,vcxproj.filters,props,targets}]
+end_of_line = crlf
+
