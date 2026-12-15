@@ -165,6 +165,11 @@ Coverage expectations:
   `implicitHeight`; page content roots must therefore set `implicitHeight`, not
   only `height`.
 
+Run the UI shell tests on their own with
+`ctest --test-dir build/release -R tst_ui_shell --output-on-failure`. When
+injecting synthetic wheel events, advance `QWheelEvent::timestamp()` for each
+event: `QQuickFlickable` ignores repeated wheel events that share a timestamp.
+
 ## Visual review and screenshots
 
 The development-only capture harness renders the real QML + controllers
