@@ -45,8 +45,8 @@ signals:
 private:
     void finishOnOwnerThread(const FlashResult& result);
 
+    // Owned by the engine's thread. Cleared before finished() is emitted.
     QThread* m_thread = nullptr;
-    QObject* m_worker = nullptr;
     std::atomic_bool m_running{false};
     std::atomic_bool m_cancelRequested{false};
 };
