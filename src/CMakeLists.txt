@@ -185,5 +185,16 @@ if(SWP_BUILD_TESTS)
         SWP_VERSION="${PROJECT_VERSION}"
         SWP_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
     )
+    if(SWP_ENABLE_TRANSLATIONS AND Qt6LinguistTools_FOUND)
+        file(GLOB SWP_CAPTURE_TS_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../i18n/*.ts)
+        if(SWP_CAPTURE_TS_FILES)
+            # The capture harness loads the same catalogs as the real app so
+            # localized screenshots are rendered from actual translations.
+            qt_add_translations(swprogrammer-capture
+                TS_FILES ${SWP_CAPTURE_TS_FILES}
+                RESOURCE_PREFIX "/i18n"
+            )
+        endif()
+    endif()
     qt_finalize_executable(swprogrammer-capture)
 endif()

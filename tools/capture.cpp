@@ -203,9 +203,8 @@ int main(int argc, char* argv[])
     Settings settings(tempDir.filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
     HistoryStore history(tempDir.filePath(QStringLiteral("history.json")));
 
-    QQmlApplicationEngine engine;
     ThemeManager theme(&settings);
-    LanguageManager language(&settings, &engine);
+    LanguageManager language(&settings, nullptr);
 
     theme.setMode(parser.value(QStringLiteral("theme")));
     theme.setAccentName(parser.value(QStringLiteral("accent")));
@@ -214,11 +213,17 @@ int main(int argc, char* argv[])
     language.setLanguage(parser.value(QStringLiteral("language")));
 
     AppController controller(&settings, &theme, &language, &history);
+    // Create the engine after the application objects so it is destroyed first.
+    // QML bindings are then torn down while `app` and `theme` are still alive.
+    QQmlApplicationEngine engine;
+    language.setEngine(&engine);
     engine.rootContext()->setContextProperty(QStringLiteral("app"), &controller);
     engine.rootContext()->setContextProperty(QStringLiteral("theme"), &theme);
 
     QString firmwarePath = parser.value(QStringLiteral("firmware"));
-    const bool needsFirmware = flashMode != QStringLiteral("none");
+    // Loading the firmware gives idle flash screenshots their full state. The
+    // other pages do not need an image unless a flash is being simulated.
+    const bool needsFirmware = flashMode != QStringLiteral("none") || page == QStringLiteral("flash");
     QString fallbackFirmwarePath;
     if (needsFirmware && !QFileInfo::exists(firmwarePath)) {
         // The UI can be validated before example firmware exists. This fallback
