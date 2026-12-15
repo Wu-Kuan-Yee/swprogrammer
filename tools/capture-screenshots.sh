@@ -111,4 +111,3 @@ capture_compact "$OUT/flash-mobile-de.png" --scenario flash-idle --theme light \
 
 echo "Screenshots written to $OUT"
 ls -lh "$OUT"
-
