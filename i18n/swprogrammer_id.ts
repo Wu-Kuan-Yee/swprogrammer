@@ -1045,7 +1045,7 @@
     </message>
     <message>
         <source>OpenOCD is not configured. Install OpenOCD or set its executable path in Settings to flash debug-probe targets.</source>
-        <translation>OpenOCD belum dikonfigurasi. Instal OpenOCD atau atur jalur eksekutabelnya di Pengaturan untuk mem-flash target probe debug.</translation>
+        <translation>OpenOCD belum dikonfigurasi. Instal OpenOCD atau atur jalur eksekutable-nya di Pengaturan untuk mem-flash target probe debug.</translation>
     </message>
     <message>
         <source>Open settings</source>

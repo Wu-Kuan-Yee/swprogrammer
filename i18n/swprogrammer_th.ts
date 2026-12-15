@@ -353,7 +353,7 @@
     </message>
     <message>
         <source>The firmware segment at address %1 is outside the 256 KiB flash range supported by the AVR STK500 backend.</source>
-        <translation>เซกเมนต์เฟิร์มแวร์ที่ที่อยู่ %1 อยู่นอกช่วงแฟลช 256 KiB ที่แบ็กเอนด์ AVR STK500 รองรับ</translation>
+        <translation>เซกเมนต์เฟิร์มแวร์ ณ ที่อยู่ %1 อยู่นอกช่วงแฟลช 256 KiB ที่แบ็กเอนด์ AVR STK500 รองรับ</translation>
     </message>
     <message>
         <source>The firmware image contains overlapping segments; only non-overlapping images can be written safely.</source>
@@ -557,7 +557,7 @@
     </message>
     <message>
         <source>Verification failed at address %1: expected %2, read %3. Check the power supply, wiring, and baud rate, and try again.</source>
-        <translation>การตรวจสอบล้มเหลวที่ที่อยู่ %1: คาดหวัง %2 แต่อ่านได้ %3 ตรวจสอบแหล่งจ่ายไฟ การเดินสาย และอัตราบอด แล้วลองอีกครั้ง</translation>
+        <translation>การตรวจสอบล้มเหลวที่ตำแหน่ง %1: คาดหวัง %2 แต่อ่านได้ %3 ตรวจสอบแหล่งจ่ายไฟ การเดินสาย และอัตราบอด แล้วลองอีกครั้ง</translation>
     </message>
     <message>
         <source>Internal error: verification did not cover the whole firmware image.</source>
@@ -585,11 +585,11 @@
     </message>
     <message>
         <source>The firmware segment at address %1 is outside the 32-bit address range supported by the STM32 bootloader.</source>
-        <translation>เซกเมนต์เฟิร์มแวร์ที่ที่อยู่ %1 อยู่นอกช่วงที่อยู่ 32 บิตที่บูตโหลดเดอร์ STM32 รองรับ</translation>
+        <translation>เซกเมนต์เฟิร์มแวร์ ณ ที่อยู่ %1 อยู่นอกช่วงที่อยู่ 32 บิตที่บูตโหลดเดอร์ STM32 รองรับ</translation>
     </message>
     <message>
         <source>The firmware segment at address %1 extends beyond the 32-bit address range supported by the STM32 bootloader.</source>
-        <translation>เซกเมนต์เฟิร์มแวร์ที่ที่อยู่ %1 ขยายเกินช่วงที่อยู่ 32 บิตที่บูตโหลดเดอร์ STM32 รองรับ</translation>
+        <translation>เซกเมนต์เฟิร์มแวร์ ณ ที่อยู่ %1 ขยายเกินช่วงที่อยู่ 32 บิตที่บูตโหลดเดอร์ STM32 รองรับ</translation>
     </message>
     <message>
         <source>The firmware entry point %1 is outside the 32-bit address range supported by the STM32 bootloader.</source>
@@ -837,7 +837,7 @@
     </message>
     <message>
         <source>The UF2 volume is not available. Reconnect the device in bootloader mode.</source>
-        <translation>วอลุ่ม UF2 ไม่พร้อมใช้งาน เชื่อมต่ออุปกรณ์ใหม่ในโหมดบูตโหลดเดอร์</translation>
+        <translation>วอลุ่ม UF2 ไม่พร้อมใช้งาน เชื่อมต่ออุปกรณ์อีกครั้งในโหมดบูตโหลดเดอร์</translation>
     </message>
     <message>
         <source>INFO_UF2.TXT was not found on the selected volume. Make sure the device is in UF2 bootloader mode.</source>
@@ -869,7 +869,7 @@
     </message>
     <message>
         <source>The UF2 volume disconnected during the copy. Reconnect the device in bootloader mode and try again.</source>
-        <translation>วอลุ่ม UF2 ถูกตัดการเชื่อมต่อระหว่างการคัดลอก เชื่อมต่ออุปกรณ์ใหม่ในโหมดบูตโหลดเดอร์แล้วลองอีกครั้ง</translation>
+        <translation>วอลุ่ม UF2 ถูกตัดการเชื่อมต่อระหว่างการคัดลอก เชื่อมต่ออุปกรณ์อีกครั้งในโหมดบูตโหลดเดอร์แล้วลองอีกครั้ง</translation>
     </message>
     <message>
         <source>Could not write %1 to the UF2 volume: %2</source>
@@ -1523,7 +1523,7 @@
     </message>
     <message>
         <source>Reload the image at this address</source>
-        <translation>โหลดอิมเมจใหม่ที่ที่อยู่นี้</translation>
+        <translation>โหลดอิมเมจใหม่ ณ ที่อยู่นี้</translation>
     </message>
     <message>
         <source>Hex address, for example 0x08000000.</source>

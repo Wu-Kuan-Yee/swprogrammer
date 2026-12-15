@@ -1165,7 +1165,7 @@
     </message>
     <message>
         <source>The raw load address 0x%1 with an image size of %2 bytes exceeds the 64-bit address space.</source>
-        <translation>ნედლი ჩატვირთვის მისამართი 0x%1 და იმიჯის ზომა %2 ბაიტი აღემატება 64-ბიტიან მისამართთა სივრცეს.</translation>
+        <translation>ნედლი ჩატვირთვის მისამართი 0x%1 და იმიჯის ზომა %2 ბაიტი აღემატება 64-ბიტიან მისამართების სივრცეს.</translation>
     </message>
     <message>
         <source>Line %1: record type 0x%2 must have a byte count of %3, but found %4.</source>
@@ -1201,7 +1201,7 @@
     </message>
     <message>
         <source>Line %1: data at 0x%2 with %3 bytes exceeds the 32-bit address space.</source>
-        <translation>ხაზი %1: მონაცემები 0x%2-ზე, %3 ბაიტი, აღემატება 32-ბიტიან მისამართთა სივრცეს.</translation>
+        <translation>ხაზი %1: მონაცემები 0x%2-ზე, %3 ბაიტი, აღემატება 32-ბიტიან მისამართების სივრცეს.</translation>
     </message>
     <message>
         <source>Line %1: unsupported record type 0x%2.</source>
@@ -1237,7 +1237,7 @@
     </message>
     <message>
         <source>Line %1: data at 0x%2 with %3 bytes exceeds the address range of S%4 records.</source>
-        <translation>ხაზი %1: მონაცემები 0x%2-ზე, %3 ბაიტი, აღემატება S%4 ჩანაწერების მისამართთა დიაპაზონს.</translation>
+        <translation>ხაზი %1: მონაცემები 0x%2-ზე, %3 ბაიტი, აღემატება S%4 ჩანაწერების მისამართების დიაპაზონს.</translation>
     </message>
     <message>
         <source>Line %1: S%2 record must have a byte count of %3, but found %4.</source>
@@ -1285,7 +1285,7 @@
     </message>
     <message>
         <source>UF2 block %1 has block number %2, which is outside the declared block count (%3).</source>
-        <translation>UF2 ბლოკს %1 აქვს ბლოკის ნომერი %2, რომელიც სცდება გამოცხადებულ ბლოკთა რაოდენობას (%3).</translation>
+        <translation>UF2 ბლოკს %1 აქვს ბლოკის ნომერი %2, რომელიც სცდება გამოცხადებულ ბლოკების რაოდენობას (%3).</translation>
     </message>
     <message>
         <source>UF2 block %1 declares %2 total blocks, but earlier blocks declare %3.</source>
@@ -1297,7 +1297,7 @@
     </message>
     <message>
         <source>UF2 block %1: target address 0x%2 with %3 payload bytes exceeds the 32-bit address space.</source>
-        <translation>UF2 ბლოკი %1: სამიზნე მისამართი 0x%2 და %3 დატვირთვის ბაიტი აღემატება 32-ბიტიან მისამართთა სივრცეს.</translation>
+        <translation>UF2 ბლოკი %1: სამიზნე მისამართი 0x%2 და %3 დატვირთვის ბაიტი აღემატება 32-ბიტიან მისამართების სივრცეს.</translation>
     </message>
     <message>
         <source>UF2 file contains %1 blocks, but the headers declare %2.</source>
@@ -1405,7 +1405,7 @@
     </message>
     <message>
         <source>ELF PT_LOAD segment %1 at 0x%2 with 0x%3 bytes exceeds the %4-bit address space.</source>
-        <translation>ELF PT_LOAD სეგმენტი %1 მისამართზე 0x%2, 0x%3 ბაიტით, აღემატება %4-ბიტიან მისამართთა სივრცეს.</translation>
+        <translation>ELF PT_LOAD სეგმენტი %1 მისამართზე 0x%2, 0x%3 ბაიტით, აღემატება %4-ბიტიან მისამართების სივრცეს.</translation>
     </message>
     <message>
         <source>ELF file contains too many loadable segments (maximum %1).</source>

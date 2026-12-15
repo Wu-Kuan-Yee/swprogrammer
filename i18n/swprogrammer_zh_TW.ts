@@ -229,7 +229,7 @@
     </message>
     <message>
         <source>OpenOCD is not available on this platform.</source>
-        <translation>此平台不支援 OpenOCD。</translation>
+        <translation>此平台上無法使用 OpenOCD。</translation>
     </message>
     <message>
         <source>OpenOCD was not found. Install OpenOCD or set its path in Settings.</source>

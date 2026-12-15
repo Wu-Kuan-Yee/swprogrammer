@@ -229,7 +229,7 @@
     </message>
     <message>
         <source>OpenOCD is not available on this platform.</source>
-        <translation>OpenOCD ne estas disponebla sur ĉi tiu platformo.</translation>
+        <translation>OpenOCD ne haveblas sur ĉi tiu platformo.</translation>
     </message>
     <message>
         <source>OpenOCD was not found. Install OpenOCD or set its path in Settings.</source>
