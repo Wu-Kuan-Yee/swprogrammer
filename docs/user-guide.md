@@ -241,9 +241,13 @@ Notes:
 - This backend does not implement USB DFU (`0483:df11`) or SWD/JTAG flashing;
   use a DFU-capable tool or OpenOCD for those.
 - The backend performs a global mass erase when Erase is enabled. It does not
-  program option bytes, read/write protection, or OTP areas.
-- Writes are issued in 256-byte chunks. If the sync fails, check BOOT0, wiring,
-  port permissions, and that no other application holds the port.
+  program option bytes, read/write protection, or OTP areas. If a specific
+  part rejects global mass erase, disable Erase and follow its page-erase
+  workflow.
+- Writes are issued in at most 256-byte, 4-byte-aligned chunks; any partial
+  leading/trailing word is padded with `0xFF`. Verification reads aligned
+  spans back and compares only the image bytes. If the sync fails, check BOOT0,
+  wiring, port permissions, and that no other application holds the port.
 - Reset after flashing issues GO at the image entry point (ELF/HEX/SREC entry
   when present, otherwise the first segment address).
 
@@ -264,12 +268,17 @@ normal serial bootloader.
 Notes:
 
 - The backend reads the device signature, maps common AVRs to their flash size
-  and page size, programs pages with 0xFF padding, and verifies by reading
-  pages back.
+  and page size (27 common classic parts), programs pages with 0xFF padding,
+  and verifies by reading pages back. ATmega2560/2561 images up to 256 KiB are
+  supported, including extended addressing across 64 KiB boundaries; unknown
+  signatures use 128-byte pages and a 256 KiB limit.
 - STK500v2, USBasp/SPI programmers, XMEGA, and UPDI parts are not supported.
 - Very large images may exceed the supported flash range for the detected
   part; the backend reports a clear error before writing if the image does not
   fit.
+- Native-USB AVR boards (for example Leonardo) do not use a USB-serial DTR
+  auto-reset; trigger the bootloader manually (or with a 1200-bps touch) and
+  retry.
 
 ### UF2 bootloader
 
@@ -291,6 +300,8 @@ Notes:
 - Only `.uf2` images are accepted by UF2 targets.
 - Erase, verify, and reset options are hidden because the bootloader owns
   those steps.
+- File names are sanitized and collisions get `_1`–`_99` suffixes; a partial
+  file is removed if the write fails or is cancelled before completion.
 - Android, iOS/iPadOS, HarmonyOS, and web browsers generally do not expose
   arbitrary USB mass-storage volumes to applications; UF2 targets therefore
   appear only on desktop systems where the OS mounts the volume.
@@ -306,7 +317,9 @@ others).
 3. Enter the adapter config (for example `interface/cmsis-dap.cfg`,
    `interface/stlink.cfg`, `interface/jlink.cfg`) and target config (for
    example `target/stm32f4x.cfg`, `target/esp32s3.cfg`), and choose `swd` or
-   `jtag`.
+   `jtag`. ST-LINK adapter configs are mapped automatically to OpenOCD's HLA
+   or dapdirect transports (`hla_swd`/`hla_jtag`, `dapdirect_swd`/
+   `dapdirect_jtag`); leave the selection on SWD or JTAG as appropriate.
 4. Load a raw `.bin` (set the load address), `.elf`, `.hex`, or `.srec` file and
    flash. Raw binaries require a path to a real file; the command passed to
    OpenOCD is shown in the log.
@@ -314,8 +327,10 @@ others).
 OpenOCD output is mirrored in the log console. Progress is parsed from
 OpenOCD where available and otherwise shown as indeterminate. Cancelling
 terminates the child process. SWProgrammer validates config strings and passes
-arguments directly without a shell. If the target is not detected, verify the
-probe with OpenOCD on the command line first.
+arguments directly without a shell. The transport selection is passed before
+the target config so target configs that auto-select a transport work
+correctly. If the target is not detected, verify the probe with OpenOCD on the
+command line first.
 
 ### Virtual target
 
@@ -405,4 +420,3 @@ selection. It does not flash automatically.
 - [Platform support and transport matrix](platform-support.md)
 - [Packaging and distribution](packaging.md)
 - [Localization](i18n.md)
-
