@@ -298,11 +298,11 @@ QtObject {
             return Math.round(value) + " " + unitBytes
         var kb = value / 1024
         if (kb < 1024)
-            return kb.toFixed(1) + " " + unitKB
+            return localeNumber(kb, 1) + " " + unitKB
         var mb = kb / 1024
         if (mb < 1024)
-            return mb.toFixed(1) + " " + unitMB
-        return (mb / 1024).toFixed(2) + " " + unitGB
+            return localeNumber(mb, 1) + " " + unitMB
+        return localeNumber(mb / 1024, 2) + " " + unitGB
     }
 
     function formatSpeed(bytesPerSecond) {
@@ -313,7 +313,7 @@ QtObject {
             return templateSpeed.arg(Math.round(value) + " " + unitBytes)
         if (value < 1024 * 1024)
             return templateSpeed.arg(Math.round(value / 1024) + " " + unitKB)
-        return templateSpeed.arg((value / (1024 * 1024)).toFixed(1) + " " + unitMB)
+        return templateSpeed.arg(localeNumber(value / (1024 * 1024), 1) + " " + unitMB)
     }
 
     function formatDuration(ms) {
@@ -324,10 +324,10 @@ QtObject {
             return templateMs.arg(Math.round(value))
         var seconds = value / 1000
         if (seconds < 60)
-            return templateSeconds.arg(seconds.toFixed(1))
+            return templateSeconds.arg(localeNumber(seconds, 1))
         var minutes = Math.floor(seconds / 60)
         var rest = Math.round(seconds - minutes * 60)
-        return templateMinutesSeconds.arg(minutes).arg(rest)
+        return templateMinutesSeconds.arg(localeInteger(minutes)).arg(localeInteger(rest))
     }
 
     function formatEta(seconds) {
@@ -338,7 +338,7 @@ QtObject {
             return templateSeconds.arg(Math.max(0, Math.round(value)))
         var minutes = Math.floor(value / 60)
         var rest = Math.round(value - minutes * 60)
-        return templateMinutesSeconds.arg(minutes).arg(rest)
+        return templateMinutesSeconds.arg(localeInteger(minutes)).arg(localeInteger(rest))
     }
 
     function formatPercent(fraction) {
@@ -347,6 +347,18 @@ QtObject {
             value = 0
         value = Math.max(0, Math.min(1, value))
         return templatePercent.arg(Math.round(value * 100))
+    }
+
+    // Decimal separators and digit grouping follow the active UI locale so
+    // Flash-page values agree with the C++ HistoryStore formatting.
+    function localeNumber(value, precision) {
+        void root.revision
+        return Number(value).toLocaleString(Qt.locale(), "f", precision)
+    }
+
+    function localeInteger(value) {
+        void root.revision
+        return Number(value).toLocaleString(Qt.locale(), "f", 0)
     }
 
     function formatAddressRange(segments) {
