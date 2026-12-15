@@ -118,15 +118,12 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../resources/icons/appicon.png)
 endif()
 
 # Localization catalogs: compiled Qt translation files are embedded under
-# qrc:/i18n/. Without LinguistTools the source strings remain available.
-if(SWP_ENABLE_TRANSLATIONS AND Qt6LinguistTools_FOUND)
-    file(GLOB SWP_TS_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../i18n/*.ts)
-    if(SWP_TS_FILES)
-        qt_add_translations(swprogrammer
-            TS_FILES ${SWP_TS_FILES}
-            RESOURCE_PREFIX "/i18n"
-        )
-    endif()
+# qrc:/i18n/. The helper resolves lrelease from the host tools so cross builds
+# (Android/iOS/Web/HarmonyOS) can embed translations too.
+include(${PROJECT_SOURCE_DIR}/cmake/SWPTranslations.cmake)
+file(GLOB SWP_TS_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../i18n/*.ts)
+if(SWP_TS_FILES)
+    swp_add_translations(swprogrammer ${SWP_TS_FILES})
 endif()
 
 if(WIN32)
@@ -185,16 +182,10 @@ if(SWP_BUILD_TESTS)
         SWP_VERSION="${PROJECT_VERSION}"
         SWP_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
     )
-    if(SWP_ENABLE_TRANSLATIONS AND Qt6LinguistTools_FOUND)
-        file(GLOB SWP_CAPTURE_TS_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../i18n/*.ts)
-        if(SWP_CAPTURE_TS_FILES)
-            # The capture harness loads the same catalogs as the real app so
-            # localized screenshots are rendered from actual translations.
-            qt_add_translations(swprogrammer-capture
-                TS_FILES ${SWP_CAPTURE_TS_FILES}
-                RESOURCE_PREFIX "/i18n"
-            )
-        endif()
+    # The capture harness loads the same catalogs as the real app so localized
+    # screenshots are rendered from actual translations.
+    if(SWP_TS_FILES)
+        swp_add_translations(swprogrammer-capture ${SWP_TS_FILES})
     endif()
     qt_finalize_executable(swprogrammer-capture)
 endif()

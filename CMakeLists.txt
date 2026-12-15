@@ -44,7 +44,7 @@ if(SWP_ENABLE_SERIAL_PORT AND NOT Qt6SerialPort_FOUND)
     message(STATUS "Qt SerialPort not found: serial bootloader transports disabled")
 endif()
 if(SWP_ENABLE_TRANSLATIONS AND NOT Qt6LinguistTools_FOUND)
-    message(STATUS "Qt LinguistTools not found: translation catalogs will not be compiled")
+    message(STATUS "Qt LinguistTools package not found: lrelease will be resolved from host tools/PATH")
 endif()
 
 qt_standard_project_setup(REQUIRES 6.8)
@@ -60,4 +60,3 @@ endif()
 
 include(cmake/SWPInstall.cmake OPTIONAL)
 include(CPack)
-
