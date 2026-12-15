@@ -67,6 +67,10 @@ ALLOW_IDENTICAL_SOURCES = {
     "Qt 6",
     "SWProgrammer %1",
     "MIT",
+    ", ",
+    "OpenOCD: %1",
+    "OpenOCD : %1",
+    "OpenOCD：%1",
 }
 
 PLACEHOLDER_RE = re.compile(r"%(?:(\d+)|\d*\.\d+[fF]|n|%)")
