@@ -36,10 +36,20 @@ struct FirmwareSegment {
     }
 };
 
-// Parsed firmware plus metadata required by the flash backends. `sourceData`
-// always contains the original file bytes so container formats such as UF2 can
-// be transferred unchanged. `segments` contains normalized payload runs; they
-// are sorted by address, non-overlapping, and have contiguous runs merged.
+// Parsed firmware plus metadata required by the flash backends. For a
+// successfully loaded image, `sourceData` contains the original file bytes so
+// container formats such as UF2 can be transferred unchanged. `segments`
+// contains normalized payload runs; they are sorted by address, non-overlapping,
+// have contiguous runs merged, and never wrap past the end of the 64-bit address
+// space.
+//
+// `entryPoint`/`hasEntryPoint` describe the execution start address when the
+// format carries one: Intel HEX type 03/05 and S-record S7/S8/S9 records set
+// `hasEntryPoint` whenever the record is present (even for address zero); ELF
+// sets it when e_entry is nonzero. Raw binaries and UF2 files leave it unset.
+//
+// On failure `error` is non-empty, `format` is Unknown, and `segments` is
+// empty; `sourcePath` still names the requested file.
 struct FirmwareImage {
     QString sourcePath;
     FirmwareFormat format = FirmwareFormat::Unknown;

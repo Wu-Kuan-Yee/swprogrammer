@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "core/firmware/firmwareimage.h"
 
-#include <QCoreApplication>
-#include <QFileInfo>
-
-#include <algorithm>
-
 namespace swp {
 
 QString firmwareFormatKey(FirmwareFormat format)
@@ -77,48 +72,4 @@ quint64 FirmwareImage::maxAddress() const
     return result;
 }
 
-FirmwareFormat FirmwareLoader::detectFormat(const QString& fileName, const QByteArray& data)
-{
-    Q_UNUSED(fileName)
-    Q_UNUSED(data)
-    return FirmwareFormat::Raw;
-}
-
-bool FirmwareLoader::isSupportedFile(const QString& fileName)
-{
-    const QString suffix = QFileInfo(fileName).suffix().toLower();
-    return supportedExtensions().contains(suffix);
-}
-
-QStringList FirmwareLoader::supportedExtensions()
-{
-    return {
-        QStringLiteral("bin"), QStringLiteral("hex"), QStringLiteral("ihex"), QStringLiteral("ihx"),
-        QStringLiteral("srec"), QStringLiteral("s19"), QStringLiteral("s28"), QStringLiteral("s37"),
-        QStringLiteral("uf2"), QStringLiteral("elf"), QStringLiteral("axf"), QStringLiteral("out"),
-    };
-}
-
-FirmwareImage FirmwareLoader::loadFile(const QString& path, const FirmwareLoadOptions& options)
-{
-    Q_UNUSED(options)
-    FirmwareImage image;
-    image.sourcePath = path;
-    image.error = QCoreApplication::translate("Firmware", "Firmware loading is not available in this build.");
-    return image;
-}
-
-FirmwareImage FirmwareLoader::loadData(const QByteArray& data,
-                                       const QString& sourceName,
-                                       const FirmwareLoadOptions& options)
-{
-    Q_UNUSED(data)
-    Q_UNUSED(options)
-    FirmwareImage image;
-    image.sourcePath = sourceName;
-    image.error = QCoreApplication::translate("Firmware", "Firmware loading is not available in this build.");
-    return image;
-}
-
 } // namespace swp
-
