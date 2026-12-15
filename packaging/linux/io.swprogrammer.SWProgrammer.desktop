@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=SWProgrammer
+GenericName=Firmware Flasher
+Comment=Flash firmware to microcontrollers and bootloaders
+Exec=swprogrammer %F
+TryExec=swprogrammer
+Icon=io.swprogrammer.SWProgrammer
+Terminal=false
+Categories=Development;Electronics;
+Keywords=firmware;flash;flasher;microcontroller;bootloader;serial;uart;uf2;openocd;stm32;avr;embedded;
+StartupNotify=true
+StartupWMClass=swprogrammer
+SingleMainWindow=true

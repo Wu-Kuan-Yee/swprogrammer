@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SWProgrammer macOS entitlements sample (optional).
+
+  The default distribution model is a non-sandboxed Developer ID application:
+  serial device access and firmware file access need no entitlements, so the
+  dictionary below is intentionally empty. Pass this file to
+  scripts/package-macos.sh --entitlements when signing with the hardened
+  runtime.
+
+  For a Mac App Store build, enable App Sandbox and add the capabilities the
+  app needs, for example:
+
+    com.apple.security.app-sandbox                    true
+    com.apple.security.device.serial                  true
+    com.apple.security.files.user-selected.read-write true
+    com.apple.security.files.bookmarks.app-scope      true
+
+  Sandboxing changes how serial ports, firmware file pickers and persistent
+  access are handled; test the complete workflow before shipping a sandboxed
+  build.
+-->
+<plist version="1.0">
+<dict/>
+</plist>

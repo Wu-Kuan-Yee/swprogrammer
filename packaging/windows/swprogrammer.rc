@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: MIT
+//
+// SWProgrammer Windows resource script.
+//
+// Added as a target source by cmake/SWPPlatform.cmake. It embeds:
+//   * the application icon (resources/icons/appicon.ico),
+//   * the application manifest (packaging/windows/swprogrammer.exe.manifest),
+//   * the VERSIONINFO block, with numeric/string versions taken from the
+//     generated swp_version.h (derived from PROJECT_VERSION).
+//
+// Include paths supplied by SWPPlatform.cmake:
+//   ${PROJECT_SOURCE_DIR}                 -> resources/icons/appicon.ico
+//   ${PROJECT_SOURCE_DIR}/packaging/windows -> swprogrammer.exe.manifest
+//   ${CMAKE_CURRENT_BINARY_DIR}           -> swp_version.h (generated)
+
+#include <windows.h>
+#include "swp_version.h"
+
+IDI_APPICON ICON "resources/icons/appicon.ico"
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "swprogrammer.exe.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION SWP_VERSION_MAJOR,SWP_VERSION_MINOR,SWP_VERSION_PATCH,0
+ PRODUCTVERSION SWP_VERSION_MAJOR,SWP_VERSION_MINOR,SWP_VERSION_PATCH,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "SWProgrammer contributors"
+            VALUE "FileDescription", "SWProgrammer firmware flashing utility"
+            VALUE "FileVersion", SWP_VERSION_STRING
+            VALUE "InternalName", "swprogrammer"
+            VALUE "LegalCopyright", "Copyright (c) 2026 SWProgrammer contributors"
+            VALUE "OriginalFilename", "swprogrammer.exe"
+            VALUE "ProductName", "SWProgrammer"
+            VALUE "ProductVersion", SWP_VERSION_STRING
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

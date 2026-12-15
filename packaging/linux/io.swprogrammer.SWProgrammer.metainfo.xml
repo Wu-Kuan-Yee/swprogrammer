@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!--
+  AppStream metainfo for SWProgrammer.
+
+  Installed to ${CMAKE_INSTALL_DATADIR}/metainfo/ by cmake/SWPInstall.cmake.
+  The component id, desktop file name and installed hicolor icon name are all
+  io.swprogrammer.SWProgrammer so software centres can associate them.
+  Validate with: appstreamcli validate io.swprogrammer.SWProgrammer.metainfo.xml
+-->
+<component type="desktop-application">
+  <id>io.swprogrammer.SWProgrammer</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>SWProgrammer</name>
+  <summary>Flash firmware to microcontrollers and bootloaders</summary>
+
+  <description>
+    <p>
+      SWProgrammer is a focused firmware flashing utility for inspecting and
+      writing firmware images to microcontrollers and bootloaders.
+    </p>
+    <p>It supports the following workflows:</p>
+    <ul>
+      <li>Inspect raw binary, Intel HEX, Motorola S-record, UF2 and ELF firmware images, with CRC-32 and SHA-256 checksums and segment validation.</li>
+      <li>Flash over a serial UART bootloader (STM32 AN3155) or an AVR STK500v1/optiboot bootloader.</li>
+      <li>Write UF2 images to mounted UF2 bootloader volumes.</li>
+      <li>Program and verify targets through an installed OpenOCD debug probe.</li>
+      <li>Practise the complete flash workflow against a built-in virtual target.</li>
+    </ul>
+    <p>
+      The interface adapts to desktop, tablet and phone-sized windows and is
+      translated into multiple languages. Session history and settings are
+      stored locally.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.swprogrammer.SWProgrammer.desktop</launchable>
+
+  <provides>
+    <binary>swprogrammer</binary>
+  </provides>
+
+  <url type="homepage">https://github.com/swprogrammer/swprogrammer</url>
+  <url type="bugtracker">https://github.com/swprogrammer/swprogrammer/issues</url>
+
+  <developer id="io.swprogrammer">
+    <name>SWProgrammer contributors</name>
+  </developer>
+
+  <categories>
+    <category>Development</category>
+    <category>Utility</category>
+  </categories>
+
+  <keywords>
+    <keyword>firmware</keyword>
+    <keyword>flash</keyword>
+    <keyword>flasher</keyword>
+    <keyword>microcontroller</keyword>
+    <keyword>bootloader</keyword>
+    <keyword>serial</keyword>
+    <keyword>uart</keyword>
+    <keyword>uf2</keyword>
+    <keyword>openocd</keyword>
+    <keyword>embedded</keyword>
+  </keywords>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+
+  <releases>
+    <release version="0.1.0" date="2026-12-15">
+      <description>
+        <p>Initial release: firmware inspection, serial, UF2 and OpenOCD backends, virtual target, adaptive QML interface, session history and settings.</p>
+      </description>
+    </release>
+  </releases>
+
+  <content_rating type="oars-1.1"/>
+</component>
