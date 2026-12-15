@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SWProgrammer iOS export options template.
+
+  No signing secrets or team identifiers are stored in the repository.
+  scripts/build-ios.sh copies this file to the build directory and fills in the
+  placeholders from environment variables:
+
+    __SWP_EXPORT_METHOD__  IOS_EXPORT_METHOD  (default: release-testing)
+                           Valid on recent Xcode: debugging, release-testing,
+                           app-store-connect, enterprise, developer-id.
+                           Older Xcode releases may expect the legacy names
+                           development, ad-hoc, app-store.
+    __SWP_TEAM_ID__        IOS_TEAM_ID         Apple Developer team identifier.
+                           Ignored for automatic signing when Xcode can infer it,
+                           but usually required for a reliable export.
+
+  For manual signing, add a <key>provisioningProfiles</key> dictionary mapping
+  the bundle identifier (io.swprogrammer.app) to a profile name/UUID; see
+  docs/packaging.md. Keep this template free of real identifiers.
+-->
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>__SWP_EXPORT_METHOD__</string>
+	<key>destination</key>
+	<string>export</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>teamID</key>
+	<string>__SWP_TEAM_ID__</string>
+	<key>stripSwiftSymbols</key>
+	<true/>
+	<key>compileBitcode</key>
+	<false/>
+	<key>uploadSymbols</key>
+	<true/>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+</dict>
+</plist>
