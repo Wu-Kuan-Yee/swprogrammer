@@ -60,6 +60,7 @@ target_link_libraries(swp_app
     PRIVATE
         Qt6::Concurrent
 )
+target_compile_definitions(swp_app PRIVATE SWP_VERSION="${PROJECT_VERSION}")
 
 # ---------------------------------------------------------------------------
 # QML module and executable.
@@ -104,6 +105,7 @@ target_link_libraries(swprogrammer
         Qt6::QuickDialogs2
         Qt6::QuickShapes
 )
+target_compile_definitions(swprogrammer PRIVATE SWP_VERSION="${PROJECT_VERSION}")
 
 # Application resources (icons, embedded metadata).
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../resources/icons/appicon.png)
@@ -151,3 +153,37 @@ install(TARGETS swprogrammer
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
+
+# ---------------------------------------------------------------------------
+# Development-only screenshot capture harness. Built only alongside tests;
+# never installed or shipped. See tools/capture.cpp.
+# ---------------------------------------------------------------------------
+if(SWP_BUILD_TESTS)
+    qt_add_executable(swprogrammer-capture MANUAL_FINALIZATION
+        ${PROJECT_SOURCE_DIR}/tools/capture.cpp
+    )
+    qt_add_qml_module(swprogrammer-capture
+        URI SWProgrammerPreview
+        VERSION 1.0
+        QML_FILES
+            ${SWP_QML_FILES}
+    )
+    target_link_libraries(swprogrammer-capture
+        PRIVATE
+            SWProgrammer::App
+            SWProgrammer::Core
+            Qt6::Core
+            Qt6::Gui
+            Qt6::Qml
+            Qt6::Quick
+            Qt6::QuickControls2
+            Qt6::QuickLayouts
+            Qt6::QuickDialogs2
+            Qt6::QuickShapes
+    )
+    target_compile_definitions(swprogrammer-capture PRIVATE
+        SWP_VERSION="${PROJECT_VERSION}"
+        SWP_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
+    )
+    qt_finalize_executable(swprogrammer-capture)
+endif()
