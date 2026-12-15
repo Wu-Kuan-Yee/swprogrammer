@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<!--
+  SWProgrammer Android manifest (Qt 6.12 package-source overlay).
+
+  androiddeployqt copies this file over Qt's Android template because
+  QT_ANDROID_PACKAGE_SOURCE_DIR points at packaging/android/. It substitutes
+  the Qt placeholder markers used for the version, app name, icon, library
+  name and package attributes, and rewrites the default package attribute
+  using QT_ANDROID_PACKAGE_NAME (SWP_APP_ID, default io.swprogrammer.app).
+  Keep those attribute placeholders intact; they are the contract with Qt's
+  deployment tool.
+
+  Permissions: none. Firmware files are opened through the Android Storage
+  Access Framework (Qt's file dialog / document picker), so no storage
+  permission is required; the app declares no network, location, camera or
+  Bluetooth access. The Qt permissions and features placeholder comments are
+  intentionally absent: with them present, androiddeployqt injects Qt's
+  default permissions (INTERNET, ACCESS_NETWORK_STATE,
+  WRITE_EXTERNAL_STORAGE) from Qt module metadata. Hardware requirements are
+  declared explicitly below instead.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.qtproject.example"
+    android:installLocation="auto"
+    android:versionCode="-- %%INSERT_VERSION_CODE%% --"
+    android:versionName="-- %%INSERT_VERSION_NAME%% --">
+    <!-- Hardware features. None are required: the simulator and firmware
+         inspection work on any device, and USB host support is optional
+         because USB serial adapters are not reachable through Qt SerialPort
+         on Android. OpenGL ES 2.0 is required by Qt Quick. -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:glEsVersion="0x00020000" android:required="true" />
+    <supports-screens
+        android:anyDensity="true"
+        android:largeScreens="true"
+        android:normalScreens="true"
+        android:smallScreens="true" />
+    <application
+        android:name="org.qtproject.qt.android.bindings.QtApplication"
+        android:allowBackup="false"
+        android:hardwareAccelerated="true"
+        android:label="-- %%INSERT_APP_NAME%% --"
+        android:icon="-- %%INSERT_APP_ICON%% --"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:enableOnBackInvokedCallback="true">
+        <activity
+            android:name="org.qtproject.qt.android.bindings.QtActivity"
+            android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density"
+            android:label="-- %%INSERT_APP_NAME%% --"
+            android:launchMode="singleTop"
+            android:screenOrientation="unspecified"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="-- %%INSERT_APP_LIB_NAME%% --" />
+
+            <meta-data
+                android:name="android.app.arguments"
+                android:value="-- %%INSERT_APP_ARGUMENTS%% --" />
+        </activity>
+
+        <!-- Qt's FileProvider for sharing files with system pickers and other
+             apps. Qt 6.12 ships res/xml/qtprovider_paths.xml in its own Android
+             sources; do not add a copy here or Gradle fails on duplicate
+             resources. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.qtprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/qtprovider_paths"/>
+        </provider>
+    </application>
+</manifest>
